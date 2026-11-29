@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Chấm Điểm KPI 4 Tổ (Đa Giám Khảo Ẩn Danh &amp; Chia Điểm Tổ) — Festival Hoa Đà Lạt XI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #fdfbf7;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .floral-header {
+      background: linear-gradient(135deg, #14532d 0%, #166534 52%, #9d174d 100%);
+    }
+    body.tv-mode .tv-wrap { max-width: 100% !important; padding-left: 1.5rem; padding-right: 1.5rem; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+    .tab-btn.active {
+      background: #065f46;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(6, 95, 70, 0.25);
+    }
+    .judge-pill.active {
+      background: #0f172a;
+      color: #fbbf24;
+      border-color: #0f172a;
+    }
+    #qrContainer img, #qrContainer canvas {
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="floral-header text-white shadow-md sticky top-0 z-30">
+    <div class="tv-wrap max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0 shadow">KPI</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight truncate">CHẤM KPI 4 TỔ — FESTIVAL HOA ĐÀ LẠT XI</h1>
+          <p id="headerSub" class="text-[11px] sm:text-xs text-emerald-100 truncate">Lớp 11A4 · Chấm QR Ẩn Danh Trên Màn Hình · Quỹ Điểm Tổ 95%</p>
+        </div>
+      </div>
+
+      <div id="hostHeaderActions" class="no-print flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="btnShowQr" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-emerald-950 hover:bg-emerald-50 text-xs font-extrabold shadow-sm transition">
+          <span>📱 Chiếu QR Giám Khảo</span>
+        </button>
+        <button id="btnVinhDanh" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition">
+          <span>🏆 Vinh danh</span>
+        </button>
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition">
+          <span>Xuất CSV</span>
+        </button>
+        <button id="btnFullTv" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold shadow-sm transition">
+          <span id="lblFullTv">Full TV</span>
+        </button>
+        <button id="btnOpenSettings" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition" title="Cài đặt đồng bộ Google Sheet &amp; đặt lại">
+          ⚙️ Đồng bộ
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN MODE TABS (Hidden when locked in ?mode=judge mobile link) -->
+    <div id="mainTabBar" class="no-print bg-white/95 border-t border-emerald-900/15 text-slate-700">
+      <div class="tv-wrap max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-tab="dashboard" class="tab-btn active px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">
+            📊 1. Tổng Hợp TV (Ẩn Danh GK)
+          </button>
+          <button type="button" data-tab="judge" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 transition">
+            📱 2. Phiếu Chấm Giám Khảo (Mobile)
+          </button>
+          <button type="button" data-tab="distribute" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 transition">
+            👥 3. Tổ Trưởng Chia Điểm Thành Viên
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">🔒 Đang ẩn tên Giám khảo</span>
+          <div id="syncStatusPill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+            Chế độ Cục bộ / Mã phiếu
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: HOST TV DASHBOARD ==================== -->
+  <main id="tab-dashboard" class="tv-wrap flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- LIVE LEADERBOARD + QUỸ ĐIỂM TỔ + CHARITY FUND -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div id="groupSummaryGrid" class="sm:col-span-2 lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+
+      <!-- Total Charity Fundraising Card -->
+      <div class="rounded-2xl bg-gradient-to-br from-rose-700 via-pink-700 to-amber-600 text-white p-4 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-200">Quỹ Từ Thiện Bán Tranh</div>
+          <div id="totalCharityDisplay" class="text-2xl sm:text-3xl font-black mt-1 tracking-tight">0đ</div>
+        </div>
+        <div class="mt-3 pt-2 border-t border-white/20 space-y-1 text-[11px] text-rose-100 leading-snug">
+          <div>Số phiếu giám khảo đã nộp: <strong id="judgeCountBadge" class="text-amber-300">0</strong></div>
+          <div>Màn hình chiếu chỉ hiện số phiếu ẩn danh; tên thật lưu riêng trong Google Sheet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTI-JUDGE ANONYMOUS BALLOT BAR -->
+    <section class="no-print bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap" id="judgePillsContainer"></div>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btnAddJudgeInline" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition">
+          + Thêm phiếu chấm
+        </button>
+        <button id="btnImportTokenOpen" type="button" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold transition">
+          📥 Nhập mã phiếu
+        </button>
+        <button id="btnRefreshCloud" type="button" class="hidden px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold transition">
+          🔄 Tải phiếu mới
+        </button>
+      </div>
+    </section>
+
+    <!-- SCORING MATRIX TABLE -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="matrixHeading" class="text-sm sm:text-base font-extrabold text-slate-900">Bảng Tổng Hợp Điểm Trung Bình Các Phiếu Chấm (7 Nhiệm Vụ · 100 Điểm)</h2>
+          <p id="matrixSub" class="text-xs text-slate-500">Mục 1–6 tự động tính trung bình từ các phiếu giám khảo ẩn danh. Mục 7 (Doanh số bán tranh) do Ban Tổ Chức cập nhật chung.</p>
+        </div>
+        <label class="no-print inline-flex items-center gap-2 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer">
+          <input id="chkAutoSalesScore" type="checkbox" checked class="accent-emerald-700 w-4 h-4" />
+          <span>Tự quy điểm Doanh số (10 · 8 · 7 · 6)</span>
+        </label>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold uppercase tracking-wide border-b border-slate-200">
+              <th class="py-3 px-3 w-10 text-center">STT</th>
+              <th class="py-3 px-3 min-w-[240px]">Nhiệm vụ / Tiêu chí KPI</th>
+              <th class="py-3 px-2 w-16 text-center">Tối đa</th>
+              <th class="py-3 px-3 text-center text-rose-800 bg-rose-50/70">Tổ 1<br/><span class="text-[10px] font-semibold normal-case">Tịnh tiến · Carnival</span></th>
+              <th class="py-3 px-3 text-center text-sky-800 bg-sky-50/70">Tổ 2<br/><span class="text-[10px] font-semibold normal-case">ĐX trục · Nhạc Jazz</span></th>
+              <th class="py-3 px-3 text-center text-amber-800 bg-amber-50/70">Tổ 3<br/><span class="text-[10px] font-semibold normal-case">Phép quay · Thổ cẩm</span></th>
+              <th class="py-3 px-3 text-center text-emerald-800 bg-emerald-50/70">Tổ 4<br/><span class="text-[10px] font-semibold normal-case">ĐX tâm · Rau Hoa Trà</span></th>
+            </tr>
+          </thead>
+          <tbody id="kpiTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+          <tfoot>
+            <tr class="bg-emerald-950 text-white font-extrabold text-sm">
+              <td colspan="2" class="py-3 px-4">TỔNG ĐIỂM KPI (THANG 100)</td>
+              <td class="py-3 px-2 text-center text-amber-300">100</td>
+              <td id="footTotal0" class="py-3 px-3 text-center text-lg text-amber-300">0</td>
+              <td id="footTotal1" class="py-3 px-3 text-center text-lg text-amber-300">0</td>
+              <td id="footTotal2" class="py-3 px-3 text-center text-lg text-amber-300">0</td>
+              <td id="footTotal3" class="py-3 px-3 text-center text-lg text-amber-300">0</td>
+            </tr>
+            <tr class="bg-amber-50 text-amber-950 font-extrabold text-xs">
+              <td colspan="2" class="py-2.5 px-4">QUỸ ĐIỂM CẢ TỔ ĐỂ TỔ TRƯỞNG CHIA (Sĩ số × Mức hạng × 95%)</td>
+              <td class="py-2.5 px-2 text-center">95%</td>
+              <td id="footPool0" class="py-2.5 px-3 text-center text-sm text-rose-800">—</td>
+              <td id="footPool1" class="py-2.5 px-3 text-center text-sm text-sky-800">—</td>
+              <td id="footPool2" class="py-2.5 px-3 text-center text-sm text-amber-800">—</td>
+              <td id="footPool3" class="py-2.5 px-3 text-center text-sm text-emerald-800">—</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- CHART + QUỸ ĐIỂM FORMULA BOX -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-extrabold text-slate-900">Biểu Đồ So Sánh Điểm KPI 4 Tổ</h3>
+          <span class="text-[11px] font-semibold text-slate-500">Trung bình tất cả Giám khảo + Doanh số</span>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="kpiChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900 mb-2">Công Thức Quy Đổi Quỹ Điểm Tổ</h3>
+          <p class="text-[11px] text-slate-500 mb-2">Sau khi xếp hạng KPI, tổng điểm cả tổ được giao cho Tổ trưởng chia cho thành viên theo mức cộng tác:</p>
+          <ul class="space-y-1.5 text-xs text-slate-700">
+            <li class="flex items-center justify-between p-2 rounded-xl bg-amber-50 border border-amber-200">
+              <span class="font-bold text-amber-900">🥇 Tổ Hạng Nhất</span>
+              <span class="font-extrabold text-amber-900">Sĩ số × 10đ × 95%</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span class="font-bold text-emerald-900">🥈 Tổ Hạng Nhì</span>
+              <span class="font-extrabold text-emerald-900">Sĩ số × 9đ × 95%</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded-xl bg-sky-50 border border-sky-200">
+              <span class="font-bold text-sky-900">🥉 Tổ Hạng Ba</span>
+              <span class="font-extrabold text-sky-900">Sĩ số × 8,5đ × 95%</span>
+            </li>
+            <li class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-slate-800">🏅 Tổ Hạng Tư</span>
+              <span class="font-extrabold text-slate-800">Sĩ số × 8đ × 95%</span>
+            </li>
+          </ul>
+        </div>
+        <div class="no-print pt-2 border-t border-slate-100 flex gap-2">
+          <button id="btnDemoFill" type="button" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            Điền thử 3 Phiếu mẫu
+          </button>
+          <button id="btnGoDistribute" type="button" class="py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+            Chia điểm →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== TAB 2: MOBILE JUDGE SCORING (QR TARGET) ==================== -->
+  <section id="tab-judge" class="hidden flex-1 max-w-2xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- STEP 1 GATE: JUDGE NAME ENTRY (SHOWN IMMEDIATELY ON QR SCAN) -->
+    <div id="judgeNameGate" class="bg-white border-2 border-emerald-600 rounded-3xl p-5 shadow-md space-y-4">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-extrabold border border-emerald-200">
+          🔒 Bảo mật danh tính trên màn hình chiếu
+        </div>
+        <h2 class="text-lg font-black text-slate-900">Chào Mừng Ban Giám Khảo!</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Mời thầy/cô nhập họ tên để mở phiếu chấm 4 tổ. <strong>Tên giám khảo chỉ lưu riêng trên Google Sheet cho chủ bảng</strong>, hoàn toàn không hiển thị trên bảng điểm công khai.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="judgeNameInput" class="block text-xs font-extrabold text-slate-800 mb-1">Họ và tên Giám khảo <span class="text-rose-600">*</span></label>
+          <input id="judgeNameInput" type="text" placeholder="VD: Cô Nguyễn Thị Lan" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-emerald-600 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label for="judgeRoleInput" class="block text-xs font-bold text-slate-700 mb-1">Đơn vị / Tổ chuyên môn (không bắt buộc)</label>
+          <input id="judgeRoleInput" type="text" placeholder="VD: Tổ Toán - THPT Phan Chu Trinh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 text-sm outline-none" />
+        </div>
+        <p id="judgeGateError" class="hidden text-xs font-bold text-rose-600">Vui lòng nhập họ tên Giám khảo trước khi chấm điểm.</p>
+        <button id="btnEnterScoring" type="button" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow-md transition">
+          Bắt đầu chấm điểm 4 tổ →
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: SCORING FORM (REVEALED AFTER ENTERING NAME) -->
+    <div id="judgeScoringArea" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-emerald-700">🔒 Đang chấm dưới chế độ ẩn danh trên TV</div>
+            <h2 id="activeJudgeBanner" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Giám khảo</h2>
+          </div>
+          <button id="btnChangeJudgeName" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold shrink-0">Đổi tên</button>
+        </div>
+
+        <!-- Group switcher for mobile judge -->
+        <div class="grid grid-cols-4 gap-1.5 pt-1" id="mobileGroupTabs"></div>
+      </div>
+
+      <!-- Active Group Criteria Sliders -->
+      <div id="mobileCriteriaCard" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3"></div>
+
+      <!-- Submit Ballot -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="grid grid-cols-4 gap-2 text-center" id="mobileSummaryRow"></div>
+        <button id="btnSubmitJudgeBallot" type="button" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow-md transition">
+          ✅ Gửi Phiếu Chấm (Lưu Tên Riêng Vào Sheet)
+        </button>
+        <div id="judgeSubmittedBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2">
+          <div id="judgeSubmitMsg" class="text-xs font-bold text-emerald-900"></div>
+          <div class="text-[11px] text-slate-600">Dự phòng khi không bật Google Sheet: sao chép mã phiếu ẩn danh dưới đây gửi BTC nhập vào máy chiếu:</div>
+          <div class="flex gap-1.5">
+            <input id="judgeTokenOutput" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-[11px] font-mono text-slate-700" />
+            <button id="btnCopyJudgeToken" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold shrink-0">Sao chép</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: TỔ TRƯỞNG CHIA ĐIỂM THÀNH VIÊN ==================== -->
+  <section id="tab-distribute" class="hidden tv-wrap flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">👥 Quy Đổi Quỹ Điểm Tổ &amp; Tổ Trưởng Chia Điểm Thành Viên</h2>
+          <p class="text-xs text-slate-500">Hạng 1: <strong>Sĩ số × 10 × 95%</strong> · Hạng 2: <strong>Sĩ số × 9 × 95%</strong> · Hạng 3: <strong>Sĩ số × 8,5 × 95%</strong> · Hạng 4: <strong>Sĩ số × 8 × 95%</strong></p>
+        </div>
+        <button id="btnExportMembersCsv" type="button" class="no-print px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition">
+          Xuất CSV Điểm Cá Nhân 4 Tổ
+        </button>
+      </div>
+      <div id="poolOverviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap" id="distGroupButtons"></div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnDistEven" type="button" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition">
+            ⚖️ Chia đều quỹ điểm
+          </button>
+          <button id="btnPrintMembers" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition">
+            🖨️ In bảng điểm tổ
+          </button>
+        </div>
+      </div>
+
+      <div id="distBudgetBar" class="px-4 py-3 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-emerald-50/60"></div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[640px]">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold uppercase border-b border-slate-200">
+              <th class="py-2.5 px-3 w-12 text-center">STT</th>
+              <th class="py-2.5 px-3">Họ và tên thành viên</th>
+              <th class="py-2.5 px-3 w-52">Mức độ cộng tác / Vai trò</th>
+              <th class="py-2.5 px-3 w-44 text-center">Điểm Tổ trưởng chia (0–10)</th>
+            </tr>
+          </thead>
+          <tbody id="distMemberBody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: QR GIÁM KHẢO ==================== -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4 relative border-2 border-emerald-600">
+      <button id="btnCloseQr" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center">×</button>
+      <div class="text-center space-y-1">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Quét mã bằng camera điện thoại</div>
+        <h2 class="text-xl font-black text-slate-900">MÃ QR CHẤM ĐIỂM GIÁM KHẢO</h2>
+        <p class="text-xs text-slate-500">Giám khảo quét QR → nhập họ tên → chấm 4 tổ. Tên giám khảo chỉ lưu riêng trên Sheet, ẩn hoàn toàn trên màn hình TV.</p>
+      </div>
+
+      <div id="qrContainer" class="p-4 bg-white border-2 border-dashed border-emerald-300 rounded-2xl flex items-center justify-center min-h-[250px]"></div>
+
+      <div class="space-y-1.5">
+        <label for="qrBaseUrlInput" class="block text-xs font-bold text-slate-700">Đường dẫn trang HTML đã đăng (GitHub Pages / Web):</label>
+        <div class="flex gap-1.5">
+          <input id="qrBaseUrlInput" type="url" placeholder="https://ten-cua-thay.github.io/.../kpi.html" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-emerald-600" />
+          <button id="btnRegenQr" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">Tạo QR</button>
+        </div>
+        <p id="qrUrlPreview" class="text-[11px] text-slate-500 break-all"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NHẬP MÃ PHIẾU ==================== -->
+  <div id="importTokenModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-3 border border-slate-200">
+      <h3 class="text-base font-extrabold text-slate-900">📥 Nhập Mã Phiếu Chấm (Ẩn Danh)</h3>
+      <p class="text-xs text-slate-500">Dán mã phiếu giám khảo gửi để cộng gộp vào điểm trung bình 4 tổ (hệ thống tự động ẩn tên trên bảng chiếu):</p>
+      <textarea id="importTokenInput" rows="3" placeholder="Dán mã phiếu bắt đầu bằng KPI11A4:..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:border-emerald-600"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btnCloseImportToken" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Đóng</button>
+        <button id="btnConfirmImportToken" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">Nạp phiếu chấm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ĐỒNG BỘ GOOGLE SHEETS & ĐẶT LẠI ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-5 space-y-4 border border-slate-200 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">⚙️ Đồng Bộ Google Sheet (Chỉ Chủ Sheet Biết Tên GK)</h3>
+        <button id="btnCloseSettings" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">×</button>
+      </div>
+
+      <div class="space-y-2 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+        <label for="cloudApiInput" class="block text-xs font-extrabold text-emerald-950">Link Google Apps Script Web App:</label>
+        <input id="cloudApiInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs outline-none" />
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="btnCopyGasCode" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-bold">📋 Chép code Apps Script (Lưu tên riêng + Ẩn danh TV)</button>
+          <button id="btnSaveCloudApi" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">Lưu kết nối</button>
+        </div>
+        <p class="text-[11px] text-emerald-900/80 leading-snug">
+          Code Apps Script sẽ ghi rõ cột <strong>Họ tên Giám khảo</strong> và <strong>Điểm 4 tổ</strong> vào Google Sheet của thầy, nhưng khi trả dữ liệu về màn hình TV sẽ <strong>tự động xóa tên thật</strong> và chỉ trả về <code>Phiếu #1, #2...</code>.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+        <div class="text-xs text-slate-600">Xóa toàn bộ phiếu &amp; điểm để chấm lớp mới:</div>
+        <button id="btnResetAsk" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Đặt lại dữ liệu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VINH DANH PODIUM ==================== -->
+  <div id="podiumModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-gradient-to-br from-emerald-950 via-slate-900 to-rose-950 text-white border-2 border-amber-400 rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-5 relative">
+      <button id="btnClosePodium" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-lg flex items-center justify-center">×</button>
+      <div class="text-center space-y-1">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">Tiết Hội Giảng Lớp 11A4 · Festival Hoa Đà Lạt XI</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white">BẢNG VINH DANH &amp; QUỸ ĐIỂM 4 TỔ</h2>
+      </div>
+      <div id="podiumContent" class="space-y-2.5"></div>
+      <div class="rounded-2xl bg-amber-400/15 border border-amber-300/40 px-4 py-3 flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-bold text-amber-200">💖 Tổng quỹ bán tranh từ thiện cả lớp:</span>
+        <span id="podiumCharityTotal" class="text-lg sm:text-2xl font-black text-amber-300">0đ</span>
+      </div>
+      <div class="flex justify-center">
+        <button id="btnConfettiAgain" type="button" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition">
+          🎉 Bắn pháo giấy chúc mừng!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RESET CONFIRM ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
+      <h3 class="text-base font-extrabold text-slate-900">Đặt lại toàn bộ dữ liệu KPI?</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">Xóa tất cả phiếu chấm, doanh số bán tranh và điểm chia thành viên để bắt đầu chấm lượt mới.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnResetCancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Hủy</button>
+        <button id="btnResetConfirm" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Xác nhận đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const GROUPS = [
+      { id: 0, name: "Tổ 1", transform: "Phép Tịnh Tiến", event: "Carnival · Bước nhảy đường phố", color: "#be185d", bg: "bg-rose-50", border: "border-rose-200", text: "text-rose-800" },
+      { id: 1, name: "Tổ 2", transform: "Phép Đối Xứng Trục", event: "Lễ hội nhạc Jazz Việt Nam", color: "#0369a1", bg: "bg-sky-50", border: "border-sky-200", text: "text-sky-800" },
+      { id: 2, name: "Tổ 3", transform: "Phép Quay", event: "Lễ hội Thổ cẩm · Đam Săn", color: "#b45309", bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-800" },
+      { id: 3, name: "Tổ 4", transform: "Phép Đối Xứng Tâm", event: "Phố Trà, Cà phê & Chợ Rau - Hoa", color: "#15803d", bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-800" }
+    ];
+
+    const CRITERIA = [
+      { key: "c1", num: 1, name: "Tranh vẽ sẵn ở nhà", desc: "Đúng hạn, chuẩn quy luật phép biến hình, đẹp & đậm sắc Đà Lạt.", max: 15 },
+      { key: "c2", num: 2, name: "Mẫu bìa cho giám khảo vẽ truyền thống", desc: "Khuôn/mẫu bìa chắc chắn, thẩm mỹ, giám khảo vẽ trải nghiệm dễ dàng.", max: 15 },
+      { key: "c3", num: 3, name: "Trang phục, mũ & trang trí gian hàng", desc: "Đồng bộ chủ đề sự kiện của tổ, gọn gàng, sáng tạo, nổi bật.", max: 15 },
+      { key: "c4", num: 4, name: "Màn mời khách chơi gameshow trực tiếp", desc: "Hoạt náo duyên dáng, mời giám khảo & học sinh tham gia sôi nổi; kết nối và giải thích rõ tính ứng dụng phép biến hình của tổ mình vào gameshow thực tế.", max: 15 },
+      { key: "c5", num: 5, name: "Thuyết trình tại quầy của tổ", desc: "Tự tin, giải thích chuẩn Toán & sự kiện Festival, phản biện tốt.", max: 15 },
+      { key: "c6", num: 6, name: "Biểu diễn 3D & hướng dẫn in ảnh trải nghiệm", desc: "Vận hành mượt mô phỏng 3D và hỗ trợ khách chụp, nhận ảnh in.", max: 15 }
+    ];
+
+    const RANK_BASE_SCORES = [10, 9, 8.5, 8];
+    const POOL_RATIO = 0.95;
+    const STORAGE_KEY = "kpi_4to_dalat_xi_anon_v3";
+
+    // Google Apps Script: stores REAL judge name in Sheet for owner ONLY; strips name before returning to TV dashboard!
+    const GAS_SNIPPET = `function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const rows = sheet.getDataRange().getValues();
+  const list = [];
+  for (let i = 1; i < rows.length; i++) {
+    const raw = rows[i][7];
+    if (raw) {
+      try {
+        const b = JSON.parse(raw);
+        // Ẩn danh hoàn toàn trước khi gửi về màn hình chiếu TV
+        list.push({ id: b.id, ts: b.ts, scores: b.scores });
+      } catch(e) {}
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, ballots: list }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Thời gian", "Họ tên Giám khảo (Riêng tư)", "Đơn vị", "Tổ 1 (/90)", "Tổ 2 (/90)", "Tổ 3 (/90)", "Tổ 4 (/90)", "BallotJSON"]);
+  }
+  const d = JSON.parse(e.postData.contents);
+  const sumG = (g) => (g.c1||0)+(g.c2||0)+(g.c3||0)+(g.c4||0)+(g.c5||0)+(g.c6||0);
+  const s = d.scores || [{},{},{},{}];
+  sheet.appendRow([
+    new Date().toLocaleString("vi-VN"),
+    d.name || "Không ghi tên",
+    d.role || "",
+    sumG(s[0]), sumG(s[1]), sumG(s[2]), sumG(s[3]),
+    JSON.stringify({ id: d.id, ts: d.ts, scores: d.scores })
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function emptyScores4() {
+      return GROUPS.map(() => ({ c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 }));
+    }
+
+    function createMembers(count) {
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        arr.push({ name: `Thành viên ${i + 1}`, role: i === 0 ? "Tổ trưởng" : "Tích cực", score: 0 });
+      }
+      return arr;
+    }
+
+    function createEmptyState() {
+      return {
+        autoSalesScore: true,
+        salesVnd: [0, 0, 0, 0],
+        c7Manual: [0, 0, 0, 0],
+        memberCounts: [10, 10, 10, 10],
+        members: [createMembers(10), createMembers(10), createMembers(10), createMembers(10)],
+        ballots: [
+          { id: "gk_1", ts: Date.now(), scores: emptyScores4() }
+        ],
+        qrBaseUrl: "",
+        cloudApiUrl: ""
+      };
+    }
+
+    let state = createEmptyState();
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.ballots) && Array.isArray(parsed.salesVnd)) {
+          state = { ...createEmptyState(), ...parsed };
+        }
+      }
+    } catch (e) {}
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isLockedJudgeMode = urlParams.get("mode") === "judge";
+    if (urlParams.get("api")) {
+      state.cloudApiUrl = decodeURIComponent(urlParams.get("api"));
+    }
+
+    let activeViewJudgeId = "AVG";
+    let activeMobileGroup = 0;
+    let activeDistGroup = 0;
+    let mobileDraftScores = emptyScores4();
+    let currentJudgeName = "";
+    let currentJudgeRole = "";
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function formatVnd(n) {
+      return Math.max(0, Math.round(Number(n) || 0)).toLocaleString("vi-VN") + "đ";
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) || 0) * 100) / 100;
+    }
+
+    function getAveragedCriteria() {
+      const n = state.ballots.length;
+      return GROUPS.map((_, gIdx) => {
+        const out = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 };
+        if (n === 0) return out;
+        CRITERIA.forEach(c => {
+          let sum = 0;
+          state.ballots.forEach(b => { sum += Number(b.scores?.[gIdx]?.[c.key]) || 0; });
+          out[c.key] = round2(sum / n);
+        });
+        return out;
+      });
+    }
+
+    function computeSalesPoints() {
+      const rankPts = [10, 8, 7, 6];
+      const salesArr = state.salesVnd.map((v, idx) => ({ idx, val: Math.max(0, Number(v) || 0) }));
+      const sorted = [...salesArr].sort((a, b) => b.val - a.val);
+      const res = [0, 0, 0, 0];
+      sorted.forEach(item => {
+        if (item.val <= 0) res[item.idx] = 0;
+        else {
+          const firstIdx = sorted.findIndex(x => x.val === item.val);
+          res[item.idx] = rankPts[Math.min(firstIdx, 3)];
+        }
+      });
+      return res;
+    }
+
+    function getGroupAnalytics() {
+      const avgC = getAveragedCriteria();
+      const autoC7 = computeSalesPoints();
+      const raw = GROUPS.map((g, idx) => {
+        const c7 = state.autoSalesScore ? autoC7[idx] : Math.min(10, Math.max(0, Number(state.c7Manual[idx]) || 0));
+        const sub6 = CRITERIA.reduce((acc, c) => acc + (avgC[idx][c.key] || 0), 0);
+        const total = round2(sub6 + c7);
+        return {
+          idx,
+          avg: avgC[idx],
+          c7,
+          total,
+          salesVnd: Math.max(0, Number(state.salesVnd[idx]) || 0),
+          membersCount: Math.max(1, parseInt(state.memberCounts[idx], 10) || 10)
+        };
+      });
+
+      const sorted = [...raw].sort((a, b) => b.total - a.total || b.salesVnd - a.salesVnd);
+      return raw.map(item => {
+        const rankPos = sorted.findIndex(x => x.idx === item.idx);
+        const baseScore = RANK_BASE_SCORES[rankPos];
+        const poolPoints = round2(item.membersCount * baseScore * POOL_RATIO);
+        return { ...item, rankPos, baseScore, poolPoints };
+      });
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tabName) {
+      ["dashboard", "judge", "distribute"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle("active", isActive);
+        btn.classList.toggle("bg-slate-100", !isActive);
+      });
+      if (tabName === "judge") renderMobileJudgeGateOrForm();
+      if (tabName === "distribute") renderDistributeView();
+      if (tabName === "dashboard") refreshDashboard();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // ==================== DASHBOARD RENDERING (STRICTLY ANONYMOUS) ====================
+    function renderJudgePills() {
+      const box = document.getElementById("judgePillsContainer");
+      box.innerHTML = "";
+
+      const avgBtn = document.createElement("button");
+      avgBtn.type = "button";
+      avgBtn.className = `judge-pill px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${activeViewJudgeId === "AVG" ? "active" : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"}`;
+      avgBtn.textContent = `📊 Tổng hợp TB (${state.ballots.length} phiếu)`;
+      avgBtn.addEventListener("click", () => {
+        activeViewJudgeId = "AVG";
+        refreshDashboard();
+      });
+      box.appendChild(avgBtn);
+
+      state.ballots.forEach((b, idx) => {
+        const anonLabel = `Phiếu #${idx + 1}`;
+        const wrap = document.createElement("div");
+        wrap.className = "inline-flex items-center";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `judge-pill px-2.5 py-1.5 rounded-l-xl border text-xs font-bold transition ${activeViewJudgeId === b.id ? "active" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"}`;
+        btn.textContent = anonLabel;
+        btn.addEventListener("click", () => {
+          activeViewJudgeId = b.id;
+          refreshDashboard();
+        });
+        wrap.appendChild(btn);
+
+        if (state.ballots.length > 1) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "px-1.5 py-1.5 rounded-r-xl border border-l-0 border-slate-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-black";
+          del.title = `Xóa ${anonLabel}`;
+          del.textContent = "×";
+          del.addEventListener("click", () => {
+            state.ballots = state.ballots.filter(x => x.id !== b.id);
+            if (activeViewJudgeId === b.id) activeViewJudgeId = "AVG";
+            saveState();
+            refreshDashboard();
+            showToast(`Đã xóa ${anonLabel}`);
+          });
+          wrap.appendChild(del);
+        } else {
+          btn.classList.remove("rounded-l-xl");
+          btn.classList.add("rounded-xl");
+        }
+        box.appendChild(wrap);
+      });
+    }
+
+    function renderMatrixTable(analytics) {
+      const tbody = document.getElementById("kpiTableBody");
+      tbody.innerHTML = "";
+      const isAvg = activeViewJudgeId === "AVG";
+      const activeIdx = isAvg ? -1 : state.ballots.findIndex(b => b.id === activeViewJudgeId);
+      const activeBallot = activeIdx >= 0 ? state.ballots[activeIdx] : null;
+
+      document.getElementById("matrixHeading").textContent = isAvg
+        ? `Bảng Tổng Hợp Trung Bình ${state.ballots.length} Phiếu Chấm (Ẩn Danh · Thang 100 Điểm)`
+        : `Đang xem / sửa phiếu ẩn danh: Phiếu #${activeIdx + 1}`;
+      document.getElementById("matrixSub").textContent = isAvg
+        ? "Mục 1–6 tự động tính trung bình từ tất cả phiếu chấm (không hiển thị tên giám khảo). Mục 7 do Ban Tổ Chức cập nhật chung."
+        : "Thầy có thể chỉnh trực tiếp điểm 6 tiêu chí của phiếu ẩn danh này — tên giám khảo chỉ xem trong Google Sheet.";
+
+      CRITERIA.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/70";
+        let html = `
+          <td class="py-2.5 px-3 text-center font-extrabold text-slate-500">${c.num}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-slate-900">${c.name}</div>
+            <div class="text-[11px] text-slate-500 leading-snug mt-0.5">${c.desc}</div>
+          </td>
+          <td class="py-2.5 px-2 text-center font-extrabold text-slate-700">${c.max}</td>
+        `;
+        GROUPS.forEach((g, gIdx) => {
+          if (isAvg) {
+            const val = analytics[gIdx].avg[c.key];
+            html += `
+              <td class="py-2.5 px-2.5 text-center align-middle">
+                <span class="inline-block min-w-[54px] px-2.5 py-1 rounded-lg bg-slate-100 font-extrabold text-slate-900 text-sm">${val}</span>
+              </td>
+            `;
+          } else {
+            const val = activeBallot.scores[gIdx][c.key];
+            html += `
+              <td class="py-2.5 px-2.5 text-center align-middle">
+                <div class="flex flex-col items-center gap-1">
+                  <input type="number" min="0" max="${c.max}" step="0.5" value="${val}" data-g="${gIdx}" data-k="${c.key}"
+                    class="ballot-num w-16 text-center font-extrabold text-slate-900 bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-lg py-1 text-sm outline-none" />
+                  <input type="range" min="0" max="${c.max}" step="0.5" value="${val}" data-g="${gIdx}" data-k="${c.key}"
+                    class="ballot-range w-24 accent-emerald-700 no-print" />
+                </div>
+              </td>
+            `;
+          }
+        });
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+      });
+
+      // Row 7: Charity Art Sales
+      const tr7 = document.createElement("tr");
+      tr7.className = "bg-amber-50/40";
+      let row7Html = `
+        <td class="py-3 px-3 text-center font-extrabold text-amber-800">7</td>
+        <td class="py-3 px-3">
+          <div class="font-bold text-slate-900">Doanh số bán tranh gây quỹ từ thiện</div>
+          <div class="text-[11px] text-slate-500 leading-snug mt-0.5">BTC nhập doanh số (VNĐ). Bật tự quy điểm: Nhất 10đ · Nhì 8đ · Ba 7đ · Tư 6đ.</div>
+        </td>
+        <td class="py-3 px-2 text-center font-extrabold text-amber-800">10</td>
+      `;
+      GROUPS.forEach((g, gIdx) => {
+        row7Html += `
+          <td class="py-3 px-2.5 text-center align-middle">
+            <div class="flex flex-col items-center gap-1.5">
+              <input type="number" min="0" step="10000" value="${state.salesVnd[gIdx]}" data-sales-g="${gIdx}" placeholder="VNĐ"
+                class="sales-input w-28 text-center font-bold text-rose-800 bg-white border border-amber-300 rounded-lg py-1 text-xs outline-none" />
+              <div class="no-print flex items-center gap-1">
+                <button type="button" data-add-sales="${gIdx}" data-amt="50000" class="btn-add-sale px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold">+50k</button>
+                <button type="button" data-add-sales="${gIdx}" data-amt="100000" class="btn-add-sale px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-900 text-[10px] font-bold">+100k</button>
+              </div>
+              <div class="flex items-center gap-1 text-[11px] font-extrabold text-emerald-800">
+                <span>Điểm:</span>
+                <input id="c7Input${gIdx}" type="number" min="0" max="10" step="0.5" value="${state.autoSalesScore ? analytics[gIdx].c7 : state.c7Manual[gIdx]}" ${state.autoSalesScore ? "disabled" : ""} data-c7-g="${gIdx}"
+                  class="c7-manual-input w-12 text-center bg-emerald-50 border border-emerald-300 rounded py-0.5 text-xs font-extrabold text-emerald-900" />
+              </div>
+            </div>
+          </td>
+        `;
+      });
+      tr7.innerHTML = row7Html;
+      tbody.appendChild(tr7);
+
+      if (!isAvg && activeBallot) {
+        tbody.querySelectorAll(".ballot-num, .ballot-range").forEach(inp => {
+          inp.addEventListener("input", () => {
+            const g = Number(inp.dataset.g);
+            const k = inp.dataset.k;
+            const v = Math.min(Number(inp.max), Math.max(0, Number(inp.value) || 0));
+            activeBallot.scores[g][k] = v;
+            tbody.querySelectorAll(`[data-g="${g}"][data-k="${k}"]`).forEach(other => {
+              if (other !== inp) other.value = v;
+            });
+            saveState();
+            updateDashboardSummariesOnly();
+          });
+        });
+      }
+
+      tbody.querySelectorAll(".sales-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const g = Number(inp.dataset.salesG);
+          state.salesVnd[g] = Math.max(0, Number(inp.value) || 0);
+          saveState();
+          updateDashboardSummariesOnly();
+        });
+      });
+
+      tbody.querySelectorAll(".btn-add-sale").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const g = Number(btn.dataset.addSales);
+          state.salesVnd[g] = Math.max(0, (Number(state.salesVnd[g]) || 0) + Number(btn.dataset.amt));
+          const inp = tbody.querySelector(`.sales-input[data-sales-g="${g}"]`);
+          if (inp) inp.value = state.salesVnd[g];
+          saveState();
+          updateDashboardSummariesOnly();
+        });
+      });
+
+      tbody.querySelectorAll(".c7-manual-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const g = Number(inp.dataset.c7G);
+          state.c7Manual[g] = Math.min(10, Math.max(0, Number(inp.value) || 0));
+          saveState();
+          updateDashboardSummariesOnly();
+        });
+      });
+    }
+
+    let kpiChartInstance = null;
+    function updateChart(analytics) {
+      const ctx = document.getElementById("kpiChart").getContext("2d");
+      const labels = GROUPS.map(g => `${g.name} (${g.transform})`);
+      const dataVals = analytics.map(t => t.total);
+      const colors = GROUPS.map(g => g.color);
+
+      if (kpiChartInstance) {
+        kpiChartInstance.data.datasets[0].data = dataVals;
+        kpiChartInstance.update();
+        return;
+      }
+      kpiChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Điểm KPI TB (/100)",
+            data: dataVals,
+            backgroundColor: colors,
+            borderRadius: 10,
+            barPercentage: 0.55
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { stepSize: 20, font: { weight: "bold" } } },
+            x: { ticks: { font: { size: 11, weight: "bold" } } }
+          }
+        }
+      });
+    }
+
+    function updateDashboardSummariesOnly() {
+      const analytics = getGroupAnalytics();
+      const rankMedals = ["🥇 Hạng 1", "🥈 Hạng 2", "🥉 Hạng 3", "🏅 Hạng 4"];
+
+      analytics.forEach(t => {
+        const foot = document.getElementById("footTotal" + t.idx);
+        if (foot) foot.textContent = t.total;
+        const poolEl = document.getElementById("footPool" + t.idx);
+        if (poolEl) poolEl.textContent = t.total > 0 ? `${t.poolPoints}đ (${t.membersCount}×${t.baseScore}×95%)` : "Chờ xếp hạng";
+        const c7El = document.getElementById("c7Input" + t.idx);
+        if (c7El && state.autoSalesScore) c7El.value = t.c7;
+      });
+
+      const totalCharity = analytics.reduce((a, b) => a + b.salesVnd, 0);
+      document.getElementById("totalCharityDisplay").textContent = formatVnd(totalCharity);
+      document.getElementById("judgeCountBadge").textContent = state.ballots.length;
+
+      const grid = document.getElementById("groupSummaryGrid");
+      grid.innerHTML = "";
+      GROUPS.forEach((g, idx) => {
+        const t = analytics[idx];
+        const card = document.createElement("div");
+        card.className = `rounded-2xl bg-white border-2 ${t.rankPos === 0 && t.total > 0 ? "border-amber-400 shadow-md" : "border-slate-200 shadow-sm"} p-3.5 flex flex-col justify-between gap-2`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-1.5">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${g.bg} ${g.text} border ${g.border}">${g.name} · ${g.transform}</span>
+              <div class="text-[11px] font-bold text-slate-600 mt-1 leading-tight">${g.event}</div>
+            </div>
+            <span class="text-[11px] font-extrabold whitespace-nowrap px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800">${t.total > 0 ? rankMedals[t.rankPos] : "Chưa chấm"}</span>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-2xl font-black text-slate-900">${t.total}<span class="text-xs font-bold text-slate-400">/100</span></span>
+              <span class="text-[11px] font-bold text-rose-700">💖 ${formatVnd(t.salesVnd)}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-1.5">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, t.total)}%; background:${g.color};"></div>
+            </div>
+            <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500 font-semibold">Quỹ điểm tổ (${t.membersCount} HS):</span>
+              <span class="font-extrabold text-emerald-800">${t.total > 0 ? t.poolPoints + "đ" : "—"}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateChart(analytics);
+      updateSyncStatusUi();
+    }
+
+    function refreshDashboard() {
+      const analytics = getGroupAnalytics();
+      renderJudgePills();
+      renderMatrixTable(analytics);
+      updateDashboardSummariesOnly();
+    }
+
+    // ==================== TAB 2: MOBILE JUDGE GATE + SCORING ====================
+    function renderMobileJudgeGateOrForm() {
+      const gate = document.getElementById("judgeNameGate");
+      const area = document.getElementById("judgeScoringArea");
+      if (!currentJudgeName) {
+        gate.classList.remove("hidden");
+        area.classList.add("hidden");
+      } else {
+        gate.classList.add("hidden");
+        area.classList.remove("hidden");
+        document.getElementById("activeJudgeBanner").textContent = currentJudgeRole
+          ? `${currentJudgeName} · ${currentJudgeRole}`
+          : currentJudgeName;
+        renderMobileJudgeView();
+      }
+    }
+
+    document.getElementById("btnEnterScoring").addEventListener("click", () => {
+      const name = document.getElementById("judgeNameInput").value.trim();
+      const role = document.getElementById("judgeRoleInput").value.trim();
+      const err = document.getElementById("judgeGateError");
+      if (!name) {
+        err.classList.remove("hidden");
+        document.getElementById("judgeNameInput").focus();
+        return;
+      }
+      err.classList.add("hidden");
+      currentJudgeName = name;
+      currentJudgeRole = role;
+      renderMobileJudgeGateOrForm();
+    });
+
+    document.getElementById("btnChangeJudgeName").addEventListener("click", () => {
+      document.getElementById("judgeNameInput").value = currentJudgeName;
+      document.getElementById("judgeRoleInput").value = currentJudgeRole;
+      currentJudgeName = "";
+      renderMobileJudgeGateOrForm();
+    });
+
+    function renderMobileJudgeView() {
+      const tabsEl = document.getElementById("mobileGroupTabs");
+      tabsEl.innerHTML = "";
+      GROUPS.forEach((g, idx) => {
+        const sumG = CRITERIA.reduce((a, c) => a + (Number(mobileDraftScores[idx][c.key]) || 0), 0);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `py-2 px-1 rounded-xl border text-center transition ${activeMobileGroup === idx ? "bg-emerald-800 text-white border-emerald-800 shadow" : "bg-slate-50 text-slate-700 border-slate-200"}`;
+        btn.innerHTML = `<div class="text-xs font-extrabold">${g.name}</div><div class="text-[10px] font-bold opacity-85">${sumG}/90đ</div>`;
+        btn.addEventListener("click", () => {
+          activeMobileGroup = idx;
+          renderMobileJudgeView();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      const g = GROUPS[activeMobileGroup];
+      const card = document.getElementById("mobileCriteriaCard");
+      let html = `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full ${g.bg} ${g.text} border ${g.border}">${g.name} · ${g.transform}</span>
+            <div class="text-xs font-bold text-slate-700 mt-1">${g.event}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-500 font-bold">Tổng 6 mục</div>
+            <div id="mobileGroupTotal" class="text-xl font-black text-emerald-800">${CRITERIA.reduce((a, c) => a + (Number(mobileDraftScores[activeMobileGroup][c.key]) || 0), 0)}<span class="text-xs text-slate-400">/90</span></div>
+          </div>
+        </div>
+      `;
+
+      CRITERIA.forEach(c => {
+        const val = mobileDraftScores[activeMobileGroup][c.key];
+        html += `
+          <div class="py-2 border-b border-slate-100 last:border-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900">${c.num}. ${c.name}</div>
+                <div class="text-[11px] text-slate-500">${c.desc}</div>
+              </div>
+              <input type="number" min="0" max="${c.max}" step="0.5" value="${val}" data-mk="${c.key}"
+                class="m-num w-16 text-center py-1 rounded-lg border border-slate-300 font-extrabold text-sm bg-slate-50" />
+            </div>
+            <input type="range" min="0" max="${c.max}" step="0.5" value="${val}" data-mk="${c.key}"
+              class="m-range w-full h-2 accent-emerald-700" />
+          </div>
+        `;
+      });
+      card.innerHTML = html;
+
+      card.querySelectorAll(".m-num, .m-range").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const k = inp.dataset.mk;
+          const v = Math.min(Number(inp.max), Math.max(0, Number(inp.value) || 0));
+          mobileDraftScores[activeMobileGroup][k] = v;
+          card.querySelectorAll(`[data-mk="${k}"]`).forEach(o => { if (o !== inp) o.value = v; });
+          const sumG = CRITERIA.reduce((a, c) => a + (Number(mobileDraftScores[activeMobileGroup][c.key]) || 0), 0);
+          document.getElementById("mobileGroupTotal").innerHTML = `${sumG}<span class="text-xs text-slate-400">/90</span>`;
+          renderMobileSummaryRow();
+        });
+      });
+
+      renderMobileSummaryRow();
+    }
+
+    function renderMobileSummaryRow() {
+      const row = document.getElementById("mobileSummaryRow");
+      row.innerHTML = GROUPS.map((g, idx) => {
+        const s = CRITERIA.reduce((a, c) => a + (Number(mobileDraftScores[idx][c.key]) || 0), 0);
+        return `<div class="rounded-xl p-2 ${g.bg} border ${g.border}"><div class="text-[10px] font-bold ${g.text}">${g.name}</div><div class="text-sm font-black text-slate-900">${s}đ</div></div>`;
+      }).join("");
+    }
+
+    document.getElementById("btnSubmitJudgeBallot").addEventListener("click", async () => {
+      const id = "gk_" + Date.now();
+      const ts = Date.now();
+      const clonedScores = JSON.parse(JSON.stringify(mobileDraftScores));
+
+      // Payload sent to Google Sheet contains REAL name (for Sheet owner ONLY)
+      const privateSheetPayload = {
+        id,
+        name: currentJudgeName,
+        role: currentJudgeRole,
+        ts,
+        scores: clonedScores
+      };
+
+      // Anonymous ballot stored locally / in offline token (NO name exposed on TV!)
+      const anonBallot = { id, ts, scores: clonedScores };
+
+      const token = "KPI11A4:" + btoa(unescape(encodeURIComponent(JSON.stringify(anonBallot))));
+      document.getElementById("judgeTokenOutput").value = token;
+      document.getElementById("judgeSubmittedBox").classList.remove("hidden");
+
+      if (!isLockedJudgeMode) {
+        state.ballots.push(anonBallot);
+        saveState();
+      }
+
+      const msgEl = document.getElementById("judgeSubmitMsg");
+      if (state.cloudApiUrl) {
+        msgEl.textContent = "Đang gửi phiếu lên Google Sheet Ban Tổ Chức...";
+        try {
+          await fetch(state.cloudApiUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify(privateSheetPayload)
+          });
+          msgEl.textContent = "✅ Đã gửi phiếu thành công! Tên của thầy/cô được lưu riêng trên Sheet, màn hình TV chỉ hiện điểm ẩn danh.";
+          showToast("Đã gửi phiếu Giám khảo thành công!");
+        } catch (err) {
+          msgEl.textContent = "⚠️ Không gửi được trực tuyến. Vui lòng sao chép mã phiếu ẩn danh gửi Ban Tổ Chức.";
+        }
+      } else {
+        msgEl.textContent = "✅ Đã ghi nhận phiếu ẩn danh! (Nếu chấm trên điện thoại riêng không nối Sheet, sao chép mã dưới gửi BTC).";
+        showToast("Đã lưu phiếu chấm ẩn danh!");
+      }
+    });
+
+    document.getElementById("btnCopyJudgeToken").addEventListener("click", () => {
+      const inp = document.getElementById("judgeTokenOutput");
+      inp.select();
+      try { navigator.clipboard.writeText(inp.value); } catch (e) {}
+      showToast("Đã sao chép mã phiếu ẩn danh!");
+    });
+
+    // ==================== TAB 3: TỔ TRƯỞNG CHIA ĐIỂM THÀNH VIÊN ====================
+    function syncMemberArrayLength(gIdx, newCount) {
+      const n = Math.min(25, Math.max(1, parseInt(newCount, 10) || 1));
+      state.memberCounts[gIdx] = n;
+      const cur = state.members[gIdx] || [];
+      while (cur.length < n) {
+        cur.push({ name: `Thành viên ${cur.length + 1}`, role: "Tích cực", score: 0 });
+      }
+      if (cur.length > n) cur.length = n;
+      state.members[gIdx] = cur;
+    }
+
+    function renderDistributeView() {
+      const analytics = getGroupAnalytics();
+      const rankLabels = ["🥇 Hạng 1 (×10×95%)", "🥈 Hạng 2 (×9×95%)", "🥉 Hạng 3 (×8,5×95%)", "🏅 Hạng 4 (×8×95%)"];
+
+      const overview = document.getElementById("poolOverviewGrid");
+      overview.innerHTML = "";
+      GROUPS.forEach((g, idx) => {
+        const t = analytics[idx];
+        const distributed = round2(state.members[idx].reduce((a, m) => a + (Number(m.score) || 0), 0));
+        const over = distributed > t.poolPoints + 0.001;
+        const card = document.createElement("div");
+        card.className = `rounded-2xl p-3.5 border-2 ${activeDistGroup === idx ? "border-emerald-600 bg-emerald-50/30" : "border-slate-200 bg-white"} space-y-2`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${g.bg} ${g.text} border ${g.border}">${g.name}</span>
+            <span class="text-[11px] font-extrabold text-slate-700">${rankLabels[t.rankPos]}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label class="font-bold text-slate-600">Sĩ số thành viên:</label>
+            <input type="number" min="1" max="25" value="${t.membersCount}" data-cnt-g="${idx}"
+              class="cnt-input w-16 text-center py-1 rounded-lg border border-slate-300 font-extrabold text-slate-900 bg-white" />
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2 text-center">
+            <div class="text-[10px] font-bold text-slate-500 uppercase">Tổng quỹ điểm cả tổ</div>
+            <div class="text-xl font-black text-emerald-800">${t.poolPoints}đ</div>
+            <div class="text-[10px] text-slate-500">${t.membersCount} HS × ${t.baseScore}đ × 95%</div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-bold ${over ? "text-rose-700" : "text-slate-600"}">
+            <span>Đã chia: ${distributed}đ</span>
+            <span>${over ? "⚠️ Vượt quỹ!" : "Còn: " + round2(t.poolPoints - distributed) + "đ"}</span>
+          </div>
+        `;
+        overview.appendChild(card);
+      });
+
+      overview.querySelectorAll(".cnt-input").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const gIdx = Number(inp.dataset.cntG);
+          syncMemberArrayLength(gIdx, inp.value);
+          saveState();
+          renderDistributeView();
+        });
+      });
+
+      const btnBox = document.getElementById("distGroupButtons");
+      btnBox.innerHTML = "";
+      GROUPS.forEach((g, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeDistGroup === idx ? "bg-emerald-800 text-white shadow" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"}`;
+        b.textContent = `${g.name} (${state.memberCounts[idx]} HS)`;
+        b.addEventListener("click", () => {
+          activeDistGroup = idx;
+          renderDistributeView();
+        });
+        btnBox.appendChild(b);
+      });
+
+      renderMemberTable(analytics[activeDistGroup]);
+    }
+
+    function renderMemberTable(groupInfo) {
+      const gIdx = groupInfo.idx;
+      const members = state.members[gIdx];
+      const distributed = round2(members.reduce((a, m) => a + (Number(m.score) || 0), 0));
+      const remain = round2(groupInfo.poolPoints - distributed);
+      const isOver = remain < -0.001;
+
+      document.getElementById("distBudgetBar").innerHTML = `
+        <div><div class="text-[10px] font-bold uppercase text-slate-500">Tổ đang chia</div><div class="text-sm font-black text-slate-900">${GROUPS[gIdx].name} · Hạng ${groupInfo.rankPos + 1}</div></div>
+        <div><div class="text-[10px] font-bold uppercase text-slate-500">Quỹ điểm cả tổ (95%)</div><div class="text-lg font-black text-emerald-800">${groupInfo.poolPoints}đ</div></div>
+        <div><div class="text-[10px] font-bold uppercase text-slate-500">Tổng đã chia</div><div class="text-lg font-black ${isOver ? "text-rose-600" : "text-slate-900"}">${distributed}đ</div></div>
+        <div><div class="text-[10px] font-bold uppercase text-slate-500">${isOver ? "Vượt quá quỹ" : "Quỹ điểm còn lại"}</div><div class="text-lg font-black ${isOver ? "text-rose-600" : "text-amber-700"}">${remain}đ</div></div>
+      `;
+
+      const tbody = document.getElementById("distMemberBody");
+      tbody.innerHTML = "";
+      members.forEach((m, mIdx) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="py-2 px-3 text-center font-bold text-slate-500">${mIdx + 1}</td>
+          <td class="py-2 px-3">
+            <input type="text" value="${m.name.replace(/"/g, "&quot;")}" data-m-idx="${mIdx}"
+              class="m-name-inp w-full px-2.5 py-1 rounded-lg border border-slate-200 focus:border-emerald-600 text-xs sm:text-sm font-semibold outline-none" />
+          </td>
+          <td class="py-2 px-3">
+            <select data-m-idx="${mIdx}" class="m-role-sel w-full px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold bg-white">
+              ${["Tổ trưởng", "Xuất sắc", "Tích cực", "Hoàn thành", "Cần cố gắng"].map(r => `<option value="${r}" ${m.role === r ? "selected" : ""}>${r}</option>`).join("")}
+            </select>
+          </td>
+          <td class="py-2 px-3 text-center">
+            <input type="number" min="0" max="10" step="0.25" value="${m.score}" data-m-idx="${mIdx}"
+              class="m-score-inp w-24 text-center py-1 rounded-lg border border-emerald-300 bg-emerald-50/50 focus:bg-white font-black text-emerald-950 text-sm outline-none" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll(".m-name-inp").forEach(inp => {
+        inp.addEventListener("input", () => {
+          state.members[gIdx][Number(inp.dataset.mIdx)].name = inp.value;
+          saveState();
+        });
+      });
+      tbody.querySelectorAll(".m-role-sel").forEach(sel => {
+        sel.addEventListener("change", () => {
+          state.members[gIdx][Number(sel.dataset.mIdx)].role = sel.value;
+          saveState();
+        });
+      });
+      tbody.querySelectorAll(".m-score-inp").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const v = Math.min(10, Math.max(0, Number(inp.value) || 0));
+          state.members[gIdx][Number(inp.dataset.mIdx)].score = v;
+          saveState();
+          const updatedAnalytics = getGroupAnalytics();
+          const curInfo = updatedAnalytics[gIdx];
+          const dist = round2(state.members[gIdx].reduce((a, x) => a + (Number(x.score) || 0), 0));
+          const rem = round2(curInfo.poolPoints - dist);
+          const over = rem < -0.001;
+          document.getElementById("distBudgetBar").innerHTML = `
+            <div><div class="text-[10px] font-bold uppercase text-slate-500">Tổ đang chia</div><div class="text-sm font-black text-slate-900">${GROUPS[gIdx].name} · Hạng ${curInfo.rankPos + 1}</div></div>
+            <div><div class="text-[10px] font-bold uppercase text-slate-500">Quỹ điểm cả tổ (95%)</div><div class="text-lg font-black text-emerald-800">${curInfo.poolPoints}đ</div></div>
+            <div><div class="text-[10px] font-bold uppercase text-slate-500">Tổng đã chia</div><div class="text-lg font-black ${over ? "text-rose-600" : "text-slate-900"}">${dist}đ</div></div>
+            <div><div class="text-[10px] font-bold uppercase text-slate-500">${over ? "Vượt quá quỹ" : "Quỹ điểm còn lại"}</div><div class="text-lg font-black ${over ? "text-rose-600" : "text-amber-700"}">${rem}đ</div></div>
+          `;
+        });
+      });
+    }
+
+    document.getElementById("btnDistEven").addEventListener("click", () => {
+      const analytics = getGroupAnalytics();
+      const info = analytics[activeDistGroup];
+      const n = info.membersCount;
+      const each = Math.min(10, Math.floor((info.poolPoints / n) * 4) / 4);
+      state.members[activeDistGroup].forEach(m => { m.score = each; });
+      saveState();
+      renderDistributeView();
+      showToast(`Đã chia đều ${each}đ/bạn cho ${GROUPS[activeDistGroup].name} — Tổ trưởng có thể tinh chỉnh theo mức cộng tác!`);
+    });
+
+    // ==================== QR GENERATION & CLOUD SYNC ====================
+    function buildJudgeUrl() {
+      let base = (state.qrBaseUrl || "").trim();
+      if (!base && window.location.protocol.startsWith("http")) {
+        base = window.location.href.split("?")[0];
+      }
+      if (!base) base = "https://github.com/link-trang-cua-thay/Bang_Cham_KPI_4_To.html";
+      const sep = base.includes("?") ? "&" : "?";
+      let full = `${base}${sep}mode=judge`;
+      if (state.cloudApiUrl) {
+        full += `&api=${encodeURIComponent(state.cloudApiUrl)}`;
+      }
+      return full;
+    }
+
+    function renderQrCode() {
+      const targetUrl = buildJudgeUrl();
+      document.getElementById("qrUrlPreview").textContent = "Link QR: " + targetUrl;
+      const container = document.getElementById("qrContainer");
+      container.innerHTML = "";
+      if (typeof QRCode === "function") {
+        new QRCode(container, {
+          text: targetUrl,
+          width: 230,
+          height: 230,
+          colorDark: "#064e3b",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        container.textContent = targetUrl;
+      }
+    }
+
+    function updateSyncStatusUi() {
+      const pill = document.getElementById("syncStatusPill");
+      const btnRef = document.getElementById("btnRefreshCloud");
+      if (state.cloudApiUrl) {
+        pill.textContent = "🟢 Đồng bộ Sheet Online (5s)";
+        pill.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900";
+        btnRef.classList.remove("hidden");
+      } else {
+        pill.textContent = "Chế độ Cục bộ / Mã phiếu";
+        pill.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600";
+        btnRef.classList.add("hidden");
+      }
+    }
+
+    async function fetchCloudBallots(silent = true) {
+      if (!state.cloudApiUrl) return;
+      try {
+        const res = await fetch(state.cloudApiUrl);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.ballots)) {
+          let added = 0;
+          const existingIds = new Set(state.ballots.map(b => b.id));
+          data.ballots.forEach(b => {
+            if (b && b.id && !existingIds.has(b.id) && Array.isArray(b.scores)) {
+              // Ensure strictly anonymous object on dashboard
+              state.ballots.push({ id: b.id, ts: b.ts || Date.now(), scores: b.scores });
+              existingIds.add(b.id);
+              added++;
+            }
+          });
+          if (added > 0) {
+            saveState();
+            refreshDashboard();
+            showToast(`Đã nhận thêm ${added} phiếu chấm ẩn danh mới!`);
+          } else if (!silent) {
+            showToast("Chưa có phiếu chấm mới.");
+          }
+        }
+      } catch (e) {
+        if (!silent) showToast("Không thể tải dữ liệu từ link Google Apps Script.");
+      }
+    }
+
+    setInterval(() => {
+      if (state.cloudApiUrl && !isLockedJudgeMode) fetchCloudBallots(true);
+    }, 5000);
+
+    // ==================== PODIUM & EXPORTS ====================
+    function openPodium() {
+      const analytics = getGroupAnalytics();
+      const sorted = [...analytics].sort((a, b) => a.rankPos - b.rankPos);
+      const medals = ["🥇 GIẢI NHẤT", "🥈 GIẢI NHÌ", "🥉 GIẢI BA", "🏅 GIẢI TƯ"];
+      const podiumEl = document.getElementById("podiumContent");
+      podiumEl.innerHTML = "";
+
+      sorted.forEach((item, pos) => {
+        const g = GROUPS[item.idx];
+        const row = document.createElement("div");
+        row.className = `rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 border ${pos === 0 ? "bg-amber-400/20 border-amber-300" : "bg-white/10 border-white/15"}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-xs sm:text-sm font-black px-2.5 py-1 rounded-xl ${pos === 0 ? "bg-amber-400 text-slate-950" : "bg-white/15 text-amber-200"}">${medals[pos]}</span>
+            <div>
+              <div class="text-sm sm:text-base font-extrabold text-white">${g.name} — ${g.transform}</div>
+              <div class="text-xs text-emerald-200">Quỹ điểm tổ: <strong class="text-amber-300">${item.poolPoints}đ</strong> (${item.membersCount} HS × ${item.baseScore}đ × 95%) · Quỹ tranh: ${formatVnd(item.salesVnd)}</div>
+            </div>
+          </div>
+          <div class="text-xl sm:text-2xl font-black text-amber-300">${item.total} <span class="text-xs font-semibold text-white/70">điểm</span></div>
+        `;
+        podiumEl.appendChild(row);
+      });
+
+      const totalCharity = analytics.reduce((a, b) => a + b.salesVnd, 0);
+      document.getElementById("podiumCharityTotal").textContent = formatVnd(totalCharity);
+
+      const modal = document.getElementById("podiumModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (typeof confetti === "function") confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAllCsv() {
+      const analytics = getGroupAnalytics();
+      const rows = [
+        ["BẢNG TỔNG HỢP KPI 4 TỔ — FESTIVAL HOA ĐÀ LẠT XI (LỚP 11A4)"],
+        ["Số phiếu Giám khảo (ẩn danh)", state.ballots.length],
+        [],
+        ["STT", "Tiêu chí KPI", "Tối đa", "Tổ 1 (TB)", "Tổ 2 (TB)", "Tổ 3 (TB)", "Tổ 4 (TB)"]
+      ];
+      CRITERIA.forEach(c => {
+        rows.push([c.num, c.name, c.max, analytics[0].avg[c.key], analytics[1].avg[c.key], analytics[2].avg[c.key], analytics[3].avg[c.key]]);
+      });
+      rows.push([7, "Doanh số bán tranh từ thiện (VNĐ)", "", state.salesVnd[0], state.salesVnd[1], state.salesVnd[2], state.salesVnd[3]]);
+      rows.push(["", "Điểm quy đổi Doanh số", 10, analytics[0].c7, analytics[1].c7, analytics[2].c7, analytics[3].c7]);
+      rows.push(["", "TỔNG ĐIỂM KPI (/100)", 100, analytics[0].total, analytics[1].total, analytics[2].total, analytics[3].total]);
+      rows.push(["", "Xếp hạng", "", ...analytics.map(a => "Hạng " + (a.rankPos + 1))]);
+      rows.push(["", "Sĩ số thành viên", "", ...analytics.map(a => a.membersCount)]);
+      rows.push(["", "Mức điểm quy đổi (×95%)", "", ...analytics.map(a => a.baseScore + "đ × 95%")]);
+      rows.push(["", "TỔNG QUỸ ĐIỂM CẢ TỔ", "", ...analytics.map(a => a.poolPoints)]);
+      downloadCsv("Tong_Hop_KPI_4_To_Festival_Hoa_DaLat_XI.csv", rows);
+      showToast("Đã xuất file CSV tổng hợp KPI & quỹ điểm 4 tổ!");
+    }
+
+    function exportMembersCsv() {
+      const analytics = getGroupAnalytics();
+      const rows = [["Tổ", "Xếp hạng", "Quỹ điểm tổ", "STT", "Họ tên thành viên", "Mức độ cộng tác", "Điểm cá nhân"]];
+      GROUPS.forEach((g, idx) => {
+        const a = analytics[idx];
+        state.members[idx].forEach((m, mIdx) => {
+          rows.push([g.name, "Hạng " + (a.rankPos + 1), a.poolPoints, mIdx + 1, m.name, m.role, m.score]);
+        });
+      });
+      downloadCsv("Bang_Chia_Diem_Thanh_Vien_4_To_11A4.csv", rows);
+      showToast("Đã xuất file CSV điểm chia từng thành viên 4 tổ!");
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.getElementById("chkAutoSalesScore").checked = state.autoSalesScore;
+    document.getElementById("chkAutoSalesScore").addEventListener("change", (e) => {
+      state.autoSalesScore = e.target.checked;
+      saveState();
+      refreshDashboard();
+    });
+
+    document.getElementById("btnAddJudgeInline").addEventListener("click", () => {
+      const newB = { id: "gk_" + Date.now(), ts: Date.now(), scores: emptyScores4() };
+      state.ballots.push(newB);
+      activeViewJudgeId = newB.id;
+      saveState();
+      refreshDashboard();
+      showToast(`Đã thêm Phiếu #${state.ballots.length} — thầy nhập điểm trực tiếp vào bảng!`);
+    });
+
+    document.getElementById("btnImportTokenOpen").addEventListener("click", () => {
+      document.getElementById("importTokenInput").value = "";
+      document.getElementById("importTokenModal").classList.remove("hidden");
+      document.getElementById("importTokenModal").classList.add("flex");
+    });
+    document.getElementById("btnCloseImportToken").addEventListener("click", () => {
+      document.getElementById("importTokenModal").classList.add("hidden");
+      document.getElementById("importTokenModal").classList.remove("flex");
+    });
+    document.getElementById("btnConfirmImportToken").addEventListener("click", () => {
+      const raw = document.getElementById("importTokenInput").value.trim();
+      if (!raw.startsWith("KPI11A4:")) {
+        showToast("Mã phiếu không hợp lệ (cần bắt đầu bằng KPI11A4:).");
+        return;
+      }
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(raw.slice(8))));
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed || !Array.isArray(parsed.scores) || parsed.scores.length !== 4) throw new Error("bad");
+        const anonBallot = { id: parsed.id || ("gk_" + Date.now()), ts: parsed.ts || Date.now(), scores: parsed.scores };
+        if (!state.ballots.some(b => b.id === anonBallot.id)) state.ballots.push(anonBallot);
+        saveState();
+        activeViewJudgeId = "AVG";
+        refreshDashboard();
+        document.getElementById("importTokenModal").classList.add("hidden");
+        document.getElementById("importTokenModal").classList.remove("flex");
+        showToast(`Đã nạp thành công Phiếu #${state.ballots.length} (ẩn danh)!`);
+      } catch (e) {
+        showToast("Không đọc được mã phiếu, vui lòng kiểm tra lại.");
+      }
+    });
+
+    document.getElementById("btnRefreshCloud").addEventListener("click", () => fetchCloudBallots(false));
+
+    // QR Modal
+    document.getElementById("btnShowQr").addEventListener("click", () => {
+      document.getElementById("qrBaseUrlInput").value = state.qrBaseUrl || (window.location.protocol.startsWith("http") ? window.location.href.split("?")[0] : "");
+      renderQrCode();
+      document.getElementById("qrModal").classList.remove("hidden");
+      document.getElementById("qrModal").classList.add("flex");
+    });
+    document.getElementById("btnCloseQr").addEventListener("click", () => {
+      document.getElementById("qrModal").classList.add("hidden");
+      document.getElementById("qrModal").classList.remove("flex");
+    });
+    document.getElementById("btnRegenQr").addEventListener("click", () => {
+      state.qrBaseUrl = document.getElementById("qrBaseUrlInput").value.trim();
+      saveState();
+      renderQrCode();
+      showToast("Đã cập nhật mã QR Giám khảo!");
+    });
+
+    // Settings Modal
+    document.getElementById("btnOpenSettings").addEventListener("click", () => {
+      document.getElementById("cloudApiInput").value = state.cloudApiUrl || "";
+      document.getElementById("settingsModal").classList.remove("hidden");
+      document.getElementById("settingsModal").classList.add("flex");
+    });
+    document.getElementById("btnCloseSettings").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.add("hidden");
+      document.getElementById("settingsModal").classList.remove("flex");
+    });
+    document.getElementById("btnSaveCloudApi").addEventListener("click", () => {
+      state.cloudApiUrl = document.getElementById("cloudApiInput").value.trim();
+      saveState();
+      updateSyncStatusUi();
+      document.getElementById("settingsModal").classList.add("hidden");
+      document.getElementById("settingsModal").classList.remove("flex");
+      showToast(state.cloudApiUrl ? "Đã lưu kết nối Google Sheet Online!" : "Đã tắt đồng bộ Online.");
+      if (state.cloudApiUrl) fetchCloudBallots(false);
+    });
+    document.getElementById("btnCopyGasCode").addEventListener("click", () => {
+      try { navigator.clipboard.writeText(GAS_SNIPPET); } catch (e) {}
+      showToast("Đã sao chép code Apps Script (Lưu tên riêng trong Sheet, ẩn danh trên TV)!");
+    });
+
+    // Podium, CSV, Print, Full TV, Reset
+    document.getElementById("btnVinhDanh").addEventListener("click", openPodium);
+    document.getElementById("btnClosePodium").addEventListener("click", () => {
+      document.getElementById("podiumModal").classList.add("hidden");
+      document.getElementById("podiumModal").classList.remove("flex");
+    });
+    document.getElementById("btnConfettiAgain").addEventListener("click", () => {
+      if (typeof confetti === "function") confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", exportAllCsv);
+    document.getElementById("btnExportMembersCsv").addEventListener("click", exportMembersCsv);
+    document.getElementById("btnPrintMembers").addEventListener("click", () => window.print());
+    document.getElementById("btnGoDistribute").addEventListener("click", () => switchTab("distribute"));
+
+    document.getElementById("btnFullTv").addEventListener("click", () => {
+      const entering = !document.fullscreenElement;
+      if (entering) {
+        const docEl = document.documentElement;
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (req) { try { const p = req.call(docEl); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+        document.body.classList.add("tv-mode");
+        document.getElementById("lblFullTv").textContent = "Thoát TV";
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { try { exit.call(document); } catch (e) {} }
+        document.body.classList.remove("tv-mode");
+        document.getElementById("lblFullTv").textContent = "Full TV";
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const fs = Boolean(document.fullscreenElement);
+      document.body.classList.toggle("tv-mode", fs);
+      document.getElementById("lblFullTv").textContent = fs ? "Thoát TV" : "Full TV";
+    });
+
+    document.getElementById("btnResetAsk").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.add("hidden");
+      document.getElementById("settingsModal").classList.remove("flex");
+      document.getElementById("resetModal").classList.remove("hidden");
+      document.getElementById("resetModal").classList.add("flex");
+    });
+    document.getElementById("btnResetCancel").addEventListener("click", () => {
+      document.getElementById("resetModal").classList.add("hidden");
+      document.getElementById("resetModal").classList.remove("flex");
+    });
+    document.getElementById("btnResetConfirm").addEventListener("click", () => {
+      const keepQr = state.qrBaseUrl;
+      const keepApi = state.cloudApiUrl;
+      state = createEmptyState();
+      state.qrBaseUrl = keepQr;
+      state.cloudApiUrl = keepApi;
+      activeViewJudgeId = "AVG";
+      saveState();
+      refreshDashboard();
+      document.getElementById("resetModal").classList.add("hidden");
+      document.getElementById("resetModal").classList.remove("flex");
+      showToast("Đã đặt lại toàn bộ dữ liệu về 0.");
+    });
+
+    document.getElementById("btnDemoFill").addEventListener("click", () => {
+      state.ballots = [
+        {
+          id: "gk_demo_1", ts: Date.now() - 3000,
+          scores: [
+            { c1: 14, c2: 14, c3: 14.5, c4: 15, c5: 14, c6: 14.5 },
+            { c1: 13.5, c2: 14, c3: 13.5, c4: 14, c5: 14, c6: 13.5 },
+            { c1: 15, c2: 14.5, c3: 14.5, c4: 14, c5: 14.5, c6: 14 },
+            { c1: 13.5, c2: 13, c3: 13.5, c4: 13, c5: 13.5, c6: 13.5 }
+          ]
+        },
+        {
+          id: "gk_demo_2", ts: Date.now() - 2000,
+          scores: [
+            { c1: 14.5, c2: 13.5, c3: 14, c4: 14.5, c5: 14, c6: 14 },
+            { c1: 14, c2: 13.5, c3: 14, c4: 13.5, c5: 14.5, c6: 14 },
+            { c1: 14.5, c2: 15, c3: 14, c4: 14, c5: 14, c6: 14.5 },
+            { c1: 13, c2: 13.5, c3: 13, c4: 13.5, c5: 13, c6: 13 }
+          ]
+        },
+        {
+          id: "gk_demo_3", ts: Date.now() - 1000,
+          scores: [
+            { c1: 14, c2: 14, c3: 14.5, c4: 14.5, c5: 14.5, c6: 14 },
+            { c1: 13.5, c2: 14, c3: 13.5, c4: 14, c5: 14, c6: 13.5 },
+            { c1: 15, c2: 14.5, c3: 14.5, c4: 14.5, c5: 14, c6: 14.5 },
+            { c1: 13.5, c2: 13, c3: 13.5, c4: 13, c5: 13.5, c6: 13.5 }
+          ]
+        }
+      ];
+      state.salesVnd = [450000, 350000, 550000, 280000];
+      state.memberCounts = [10, 10, 11, 10];
+      GROUPS.forEach((_, idx) => syncMemberArrayLength(idx, state.memberCounts[idx]));
+      activeViewJudgeId = "AVG";
+      saveState();
+      refreshDashboard();
+      showToast("Đã điền thử 3 phiếu ẩn danh (Phiếu #1–#3) — không hiện tên giám khảo!");
+    });
+
+    // Init
+    if (isLockedJudgeMode) {
+      document.getElementById("hostHeaderActions").classList.add("hidden");
+      document.getElementById("mainTabBar").classList.add("hidden");
+      document.getElementById("headerSub").textContent = "Phiếu Chấm Giám Khảo (Bảo mật danh tính) · Lớp 11A4";
+      switchTab("judge");
+    } else {
+      refreshDashboard();
+    }
+  </script>
+</body>
+</html>
