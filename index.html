@@ -463,7 +463,9 @@
 
     const RANK_BASE_SCORES = [10, 9, 8.5, 8];
     const POOL_RATIO = 0.95;
-    const STORAGE_KEY = "kpi_4to_dalat_xi_anon_v4";
+    const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbxVPvzhwx9uucMeKMOivitU2dNYIUOp59udhhpCaTViGqdQd99v5ihhBLLVIsE5AE97bQ/exec";
+    const DEFAULT_QR_HUB_URL = "https://codethaytruong.github.io/festival-11a4-giamkhao";
+    const STORAGE_KEY = "kpi_4to_dalat_xi_anon_v5";
 
     // Google Apps Script: stores REAL judge name in Sheet for owner ONLY; strips name before returning to TV dashboard!
     const GAS_SNIPPET = `function doGet() {
@@ -525,8 +527,8 @@ function doPost(e) {
         ballots: [
           { id: "gk_1", ts: Date.now(), scores: emptyScores4() }
         ],
-        qrBaseUrl: "",
-        cloudApiUrl: ""
+        qrBaseUrl: DEFAULT_QR_HUB_URL,
+        cloudApiUrl: DEFAULT_CLOUD_API_URL
       };
     }
 
@@ -546,6 +548,8 @@ function doPost(e) {
     if (urlParams.get("api")) {
       state.cloudApiUrl = decodeURIComponent(urlParams.get("api"));
     }
+    if (!(state.cloudApiUrl || "").trim()) state.cloudApiUrl = DEFAULT_CLOUD_API_URL;
+    if (!(state.qrBaseUrl || "").trim()) state.qrBaseUrl = DEFAULT_QR_HUB_URL;
 
     let activeViewJudgeId = "AVG";
     let activeMobileGroup = 0;
@@ -1247,11 +1251,12 @@ function doPost(e) {
 
     // ==================== QR GENERATION & CLOUD SYNC ====================
     function buildJudgeUrl() {
-      let base = (state.qrBaseUrl || "").trim();
-      if (!base && window.location.protocol.startsWith("http")) {
-        base = window.location.href.split("?")[0];
+      let base = (state.qrBaseUrl || "").trim() || DEFAULT_QR_HUB_URL;
+      if (base === DEFAULT_QR_HUB_URL) {
+        return state.cloudApiUrl && state.cloudApiUrl !== DEFAULT_CLOUD_API_URL
+          ? `${base}?api=${encodeURIComponent(state.cloudApiUrl)}`
+          : base;
       }
-      if (!base) base = "https://github.com/link-trang-cua-thay/Bang_Cham_KPI_4_To.html";
       const sep = base.includes("?") ? "&" : "?";
       let full = `${base}${sep}mode=judge`;
       if (state.cloudApiUrl) {
@@ -1301,9 +1306,13 @@ function doPost(e) {
         if (data && data.ok && Array.isArray(data.ballots)) {
           let added = 0;
           const existingIds = new Set(state.ballots.map(b => b.id));
+          const isZeroBallot = (bl) => bl && bl.id === "gk_1" && Array.isArray(bl.scores) && bl.scores.every(g => Object.values(g).every(v => !Number(v)));
           data.ballots.forEach(b => {
             if (b && b.id && !existingIds.has(b.id) && Array.isArray(b.scores)) {
-              // Ensure strictly anonymous object on dashboard
+              if (state.ballots.length === 1 && isZeroBallot(state.ballots[0])) {
+                state.ballots = [];
+                existingIds.clear();
+              }
               state.ballots.push({ id: b.id, ts: b.ts || Date.now(), scores: b.scores });
               existingIds.add(b.id);
               added++;
@@ -1608,6 +1617,7 @@ function doPost(e) {
       switchTab("judge");
     } else {
       refreshDashboard();
+      if (state.cloudApiUrl) fetchCloudBallots(true);
     }
   </script>
 </body>
