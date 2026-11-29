@@ -140,8 +140,8 @@
     <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id="matrixHeading" class="text-sm sm:text-base font-extrabold text-slate-900">Bảng Tổng Hợp Điểm Trung Bình Các Phiếu Chấm (7 Nhiệm Vụ · 100 Điểm)</h2>
-          <p id="matrixSub" class="text-xs text-slate-500">Mục 1–6 tự động tính trung bình từ các phiếu giám khảo ẩn danh. Mục 7 (Doanh số bán tranh) do Ban Tổ Chức cập nhật chung.</p>
+          <h2 id="matrixHeading" class="text-sm sm:text-base font-extrabold text-slate-900">Bảng Tổng Hợp Điểm Trung Bình Các Phiếu Chấm (8 Nhiệm Vụ · 100 Điểm)</h2>
+          <p id="matrixSub" class="text-xs text-slate-500">Mục 1–7 tự động tính trung bình từ các phiếu giám khảo ẩn danh. Mục 8 (Doanh số bán tranh) do Ban Tổ Chức cập nhật chung.</p>
         </div>
         <label class="no-print inline-flex items-center gap-2 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer">
           <input id="chkAutoSalesScore" type="checkbox" checked class="accent-emerald-700 w-4 h-4" />
@@ -452,17 +452,18 @@
     ];
 
     const CRITERIA = [
-      { key: "c1", num: 1, name: "Tranh vẽ sẵn ở nhà", desc: "Đúng hạn, chuẩn quy luật phép biến hình, đẹp & đậm sắc Đà Lạt.", max: 15 },
-      { key: "c2", num: 2, name: "Mẫu bìa cho giám khảo vẽ truyền thống", desc: "Khuôn/mẫu bìa chắc chắn, thẩm mỹ, giám khảo vẽ trải nghiệm dễ dàng.", max: 15 },
-      { key: "c3", num: 3, name: "Trang phục, mũ & trang trí gian hàng", desc: "Đồng bộ chủ đề sự kiện của tổ, gọn gàng, sáng tạo, nổi bật.", max: 15 },
-      { key: "c4", num: 4, name: "Màn mời khách chơi gameshow trực tiếp", desc: "Hoạt náo duyên dáng, mời giám khảo & học sinh tham gia sôi nổi; kết nối và giải thích rõ tính ứng dụng phép biến hình của tổ mình vào gameshow thực tế.", max: 15 },
-      { key: "c5", num: 5, name: "Thuyết trình tại quầy của tổ", desc: "Tự tin, giải thích chuẩn Toán & sự kiện Festival, phản biện tốt.", max: 15 },
-      { key: "c6", num: 6, name: "Biểu diễn 3D & hướng dẫn in ảnh trải nghiệm", desc: "Vận hành mượt mô phỏng 3D và hỗ trợ khách chụp, nhận ảnh in.", max: 15 }
+      { key: "c0", num: 1, name: "Thuyết trình Sự kiện lễ hội, kiến thức liên quan & kết nối trò chơi", desc: "Giới thiệu rõ sự kiện Festival Hoa Đà Lạt của tổ, kiến thức phép biến hình liên quan và sự kết nối mạch lạc với trò chơi.", max: 15 },
+      { key: "c4", num: 2, name: "Gameshow", desc: "Áp dụng đúng phép biến hình, sáng tạo, mẫu đẹp, trang phục trò chơi phù hợp; mời giám khảo & học sinh tham gia sôi nổi.", max: 15 },
+      { key: "c3", num: 3, name: "Trang phục, mũ & trang trí gian hàng", desc: "Đồng bộ chủ đề sự kiện của tổ, gọn gàng, sáng tạo, nổi bật.", max: 10 },
+      { key: "c5", num: 4, name: "Thuyết trình tại quầy của tổ", desc: "Tự tin, giải thích chuẩn Toán & sự kiện Festival, phản biện tốt.", max: 15 },
+      { key: "c1", num: 5, name: "Tranh Triển lãm", desc: "Đúng chủ đề của tổ, thẩm mỹ, sử dụng đúng phép biến hình, giải thích được những phép nào có trong tranh.", max: 10 },
+      { key: "c2", num: 6, name: "Mẫu bìa cho giám khảo vẽ truyền thống", desc: "Khuôn/mẫu bìa chắc chắn, thẩm mỹ, giám khảo vẽ trải nghiệm dễ dàng.", max: 10 },
+      { key: "c6", num: 7, name: "Biểu diễn 3D & hướng dẫn in ảnh trải nghiệm", desc: "Vận hành mượt mô phỏng 3D và hỗ trợ khách chụp, nhận ảnh in.", max: 15 }
     ];
 
     const RANK_BASE_SCORES = [10, 9, 8.5, 8];
     const POOL_RATIO = 0.95;
-    const STORAGE_KEY = "kpi_4to_dalat_xi_anon_v3";
+    const STORAGE_KEY = "kpi_4to_dalat_xi_anon_v4";
 
     // Google Apps Script: stores REAL judge name in Sheet for owner ONLY; strips name before returning to TV dashboard!
     const GAS_SNIPPET = `function doGet() {
@@ -489,7 +490,7 @@ function doPost(e) {
     sheet.appendRow(["Thời gian", "Họ tên Giám khảo (Riêng tư)", "Đơn vị", "Tổ 1 (/90)", "Tổ 2 (/90)", "Tổ 3 (/90)", "Tổ 4 (/90)", "BallotJSON"]);
   }
   const d = JSON.parse(e.postData.contents);
-  const sumG = (g) => (g.c1||0)+(g.c2||0)+(g.c3||0)+(g.c4||0)+(g.c5||0)+(g.c6||0);
+  const sumG = (g) => (g.c0||0)+(g.c1||0)+(g.c2||0)+(g.c3||0)+(g.c4||0)+(g.c5||0)+(g.c6||0);
   const s = d.scores || [{},{},{},{}];
   sheet.appendRow([
     new Date().toLocaleString("vi-VN"),
@@ -503,7 +504,7 @@ function doPost(e) {
 }`;
 
     function emptyScores4() {
-      return GROUPS.map(() => ({ c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 }));
+      return GROUPS.map(() => ({ c0: 0, c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 }));
     }
 
     function createMembers(count) {
@@ -577,7 +578,7 @@ function doPost(e) {
     function getAveragedCriteria() {
       const n = state.ballots.length;
       return GROUPS.map((_, gIdx) => {
-        const out = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 };
+        const out = { c0: 0, c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 };
         if (n === 0) return out;
         CRITERIA.forEach(c => {
           let sum = 0;
@@ -710,8 +711,8 @@ function doPost(e) {
         ? `Bảng Tổng Hợp Trung Bình ${state.ballots.length} Phiếu Chấm (Ẩn Danh · Thang 100 Điểm)`
         : `Đang xem / sửa phiếu ẩn danh: Phiếu #${activeIdx + 1}`;
       document.getElementById("matrixSub").textContent = isAvg
-        ? "Mục 1–6 tự động tính trung bình từ tất cả phiếu chấm (không hiển thị tên giám khảo). Mục 7 do Ban Tổ Chức cập nhật chung."
-        : "Thầy có thể chỉnh trực tiếp điểm 6 tiêu chí của phiếu ẩn danh này — tên giám khảo chỉ xem trong Google Sheet.";
+        ? "Mục 1–7 tự động tính trung bình từ tất cả phiếu chấm (không hiển thị tên giám khảo). Mục 8 do Ban Tổ Chức cập nhật chung."
+        : "Thầy có thể chỉnh trực tiếp điểm 7 tiêu chí của phiếu ẩn danh này — tên giám khảo chỉ xem trong Google Sheet.";
 
       CRITERIA.forEach(c => {
         const tr = document.createElement("tr");
@@ -754,7 +755,7 @@ function doPost(e) {
       const tr7 = document.createElement("tr");
       tr7.className = "bg-amber-50/40";
       let row7Html = `
-        <td class="py-3 px-3 text-center font-extrabold text-amber-800">7</td>
+        <td class="py-3 px-3 text-center font-extrabold text-amber-800">8</td>
         <td class="py-3 px-3">
           <div class="font-bold text-slate-900">Doanh số bán tranh gây quỹ từ thiện</div>
           <div class="text-[11px] text-slate-500 leading-snug mt-0.5">BTC nhập doanh số (VNĐ). Bật tự quy điểm: Nhất 10đ · Nhì 8đ · Ba 7đ · Tư 6đ.</div>
@@ -988,7 +989,7 @@ function doPost(e) {
             <div class="text-xs font-bold text-slate-700 mt-1">${g.event}</div>
           </div>
           <div class="text-right">
-            <div class="text-[10px] text-slate-500 font-bold">Tổng 6 mục</div>
+            <div class="text-[10px] text-slate-500 font-bold">Tổng 7 mục</div>
             <div id="mobileGroupTotal" class="text-xl font-black text-emerald-800">${CRITERIA.reduce((a, c) => a + (Number(mobileDraftScores[activeMobileGroup][c.key]) || 0), 0)}<span class="text-xs text-slate-400">/90</span></div>
           </div>
         </div>
@@ -1383,7 +1384,7 @@ function doPost(e) {
       CRITERIA.forEach(c => {
         rows.push([c.num, c.name, c.max, analytics[0].avg[c.key], analytics[1].avg[c.key], analytics[2].avg[c.key], analytics[3].avg[c.key]]);
       });
-      rows.push([7, "Doanh số bán tranh từ thiện (VNĐ)", "", state.salesVnd[0], state.salesVnd[1], state.salesVnd[2], state.salesVnd[3]]);
+      rows.push([8, "Doanh số bán tranh từ thiện (VNĐ)", "", state.salesVnd[0], state.salesVnd[1], state.salesVnd[2], state.salesVnd[3]]);
       rows.push(["", "Điểm quy đổi Doanh số", 10, analytics[0].c7, analytics[1].c7, analytics[2].c7, analytics[3].c7]);
       rows.push(["", "TỔNG ĐIỂM KPI (/100)", 100, analytics[0].total, analytics[1].total, analytics[2].total, analytics[3].total]);
       rows.push(["", "Xếp hạng", "", ...analytics.map(a => "Hạng " + (a.rankPos + 1))]);
@@ -1565,28 +1566,28 @@ function doPost(e) {
         {
           id: "gk_demo_1", ts: Date.now() - 3000,
           scores: [
-            { c1: 14, c2: 14, c3: 14.5, c4: 15, c5: 14, c6: 14.5 },
-            { c1: 13.5, c2: 14, c3: 13.5, c4: 14, c5: 14, c6: 13.5 },
-            { c1: 15, c2: 14.5, c3: 14.5, c4: 14, c5: 14.5, c6: 14 },
-            { c1: 13.5, c2: 13, c3: 13.5, c4: 13, c5: 13.5, c6: 13.5 }
+            { c0: 14, c4: 15, c3: 9.5, c5: 14, c1: 9.5, c2: 9, c6: 14.5 },
+            { c0: 13.5, c4: 14, c3: 9, c5: 14, c1: 9, c2: 9.5, c6: 13.5 },
+            { c0: 15, c4: 14.5, c3: 9.5, c5: 14.5, c1: 10, c2: 9.5, c6: 14 },
+            { c0: 13, c4: 13.5, c3: 9, c5: 13.5, c1: 9, c2: 8.5, c6: 13.5 }
           ]
         },
         {
           id: "gk_demo_2", ts: Date.now() - 2000,
           scores: [
-            { c1: 14.5, c2: 13.5, c3: 14, c4: 14.5, c5: 14, c6: 14 },
-            { c1: 14, c2: 13.5, c3: 14, c4: 13.5, c5: 14.5, c6: 14 },
-            { c1: 14.5, c2: 15, c3: 14, c4: 14, c5: 14, c6: 14.5 },
-            { c1: 13, c2: 13.5, c3: 13, c4: 13.5, c5: 13, c6: 13 }
+            { c0: 14.5, c4: 14.5, c3: 9.5, c5: 14, c1: 9.5, c2: 9, c6: 14 },
+            { c0: 14, c4: 13.5, c3: 9.5, c5: 14.5, c1: 9, c2: 9, c6: 14 },
+            { c0: 14.5, c4: 14.5, c3: 9.5, c5: 14, c1: 9.5, c2: 10, c6: 14.5 },
+            { c0: 13, c4: 13.5, c3: 8.5, c5: 13, c1: 8.5, c2: 9, c6: 13 }
           ]
         },
         {
           id: "gk_demo_3", ts: Date.now() - 1000,
           scores: [
-            { c1: 14, c2: 14, c3: 14.5, c4: 14.5, c5: 14.5, c6: 14 },
-            { c1: 13.5, c2: 14, c3: 13.5, c4: 14, c5: 14, c6: 13.5 },
-            { c1: 15, c2: 14.5, c3: 14.5, c4: 14.5, c5: 14, c6: 14.5 },
-            { c1: 13.5, c2: 13, c3: 13.5, c4: 13, c5: 13.5, c6: 13.5 }
+            { c0: 14, c4: 14.5, c3: 9.5, c5: 14.5, c1: 9.5, c2: 9.5, c6: 14 },
+            { c0: 13.5, c4: 14, c3: 9, c5: 14, c1: 9, c2: 9.5, c6: 13.5 },
+            { c0: 15, c4: 14.5, c3: 10, c5: 14, c1: 10, c2: 9.5, c6: 14.5 },
+            { c0: 13.5, c4: 13, c3: 9, c5: 13.5, c1: 9, c2: 8.5, c6: 13.5 }
           ]
         }
       ];
