@@ -72,6 +72,32 @@
     .btn-open-pulse {
       animation: pulseGlow 2.2s infinite;
     }
+    .flower-stage {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.20) 0%, rgba(20, 83, 45, 0.92) 48%, rgba(15, 23, 42, 0.98) 100%);
+    }
+    .satellite-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.15);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.45s ease;
+    }
+    .flower-bloomed .satellite-node {
+      transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1);
+      opacity: 1;
+    }
+    .satellite-node:hover {
+      z-index: 20;
+    }
+    .petal-ring {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .satellite-node:hover .petal-ring {
+      transform: scale(1.09);
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.55);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -858,6 +884,98 @@
     </div>
   </div>
 
+  <!-- BUILT-IN SECTION 3: 5-PETAL STEAM SATELLITE FLOWER STAGE -->
+  <div id="steamFlowerModal" class="fixed inset-0 z-50 hidden flex-col flower-stage text-white overflow-hidden">
+    <!-- Slim Top Bar -->
+    <div class="shrink-0 bg-slate-950/60 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-2 border-b border-white/15 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnCloseSteamFlower" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition shrink-0">
+          ← Quay lại Trang Chủ (Esc)
+        </button>
+        <div class="text-xs sm:text-sm font-extrabold text-white truncate">🌸 Ý NGHĨA GIÁO DỤC STEAM — BẤM VÀO TỪNG BÔNG HOA ĐỂ XEM HÌNH</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenSteamImgAdmin" type="button" class="admin-only px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow transition">
+          ⚙️ Chèn 6 Hình STEAM (Admin)
+        </button>
+        <button id="btnSteamFlowerFs" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold transition">
+          🖥️ Full TV
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Blooming Satellite Canvas -->
+    <div id="steamOrbitArena" class="flex-1 relative flex items-center justify-center overflow-hidden p-4">
+      <!-- Connecting Golden Stems SVG -->
+      <svg id="steamStemsSvg" viewBox="0 0 640 640" class="pointer-events-none absolute w-[min(86vw,580px)] h-[min(86vw,580px)] max-h-[76vh] opacity-75">
+        <defs>
+          <radialGradient id="stemGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0.35" />
+          </radialGradient>
+        </defs>
+        <circle cx="320" cy="320" r="215" fill="none" stroke="rgba(253,224,71,0.22)" stroke-width="2" stroke-dasharray="6 8" />
+        <line x1="320" y1="320" x2="320" y2="105" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="320" y1="320" x2="524" y2="254" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="320" y1="320" x2="446" y2="494" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="320" y1="320" x2="194" y2="494" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="320" y1="320" x2="116" y2="254" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+      </svg>
+
+      <!-- CENTER PISTIL: FULL "STEAM" -->
+      <button id="btnSteamCenter" type="button" data-branch="STEAM"
+        class="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-500 text-slate-950 border-4 border-white shadow-[0_0_50px_rgba(251,191,36,0.65)] hover:scale-105 transition flex flex-col items-center justify-center p-2 cursor-pointer">
+        <span class="text-2xl sm:text-3xl leading-none">🌻</span>
+        <span class="text-xl sm:text-2xl font-black tracking-wider mt-1">STEAM</span>
+        <span class="text-[10px] sm:text-xs font-extrabold uppercase opacity-85">Nhụy hoa · Tổng quan</span>
+        <span id="badgeImgSTEAM" class="hidden mt-1 px-2 py-0.5 rounded-full bg-emerald-800 text-white text-[9px] font-black">✓ Đã gắn hình</span>
+      </button>
+
+      <!-- 5 OUTER BLOSSOM SATELLITES (S - T - E - A - M) -->
+      <div id="steamPetalsContainer" class="absolute inset-0 pointer-events-none"></div>
+    </div>
+
+    <!-- Bottom Hint Strip -->
+    <div class="shrink-0 text-center pb-3 px-4 text-xs text-emerald-200/90 font-semibold">
+      Bấm vào nhụy hoa <strong>STEAM</strong> hoặc bất kỳ bông hoa <strong>S · T · E · A · M</strong> nào xung quanh để chiếu hình toàn màn hình.
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN STEAM BRANCH IMAGE VIEWER (100% FULLSCREEN + 1 BACK BUTTON) -->
+  <div id="steamImgViewer" class="fixed inset-0 z-[60] hidden bg-black flex-col items-center justify-center">
+    <button id="btnBackToFlower" type="button"
+      class="fixed top-4 left-4 z-[65] px-4 py-2.5 rounded-full bg-slate-950/75 hover:bg-amber-400 text-white hover:text-slate-950 border border-white/30 text-xs sm:text-sm font-black backdrop-blur-md shadow-xl transition">
+      ← Quay về bông hoa STEAM
+    </button>
+    <img id="steamFullImgEl" src="" alt="Hình ý nghĩa STEAM" class="hidden w-screen h-screen object-contain bg-black" />
+    <!-- Fallback rich card if teacher hasn't attached custom image yet -->
+    <div id="steamFallbackCard" class="hidden max-w-xl w-full mx-4 rounded-3xl bg-gradient-to-br from-emerald-950 via-slate-900 to-rose-950 border-2 border-amber-400 p-8 text-center text-white space-y-4 shadow-2xl">
+      <div id="steamFbBadge" class="w-20 h-20 mx-auto rounded-3xl bg-amber-400 text-slate-950 font-black text-4xl flex items-center justify-center shadow-lg">S</div>
+      <h3 id="steamFbTitle" class="text-2xl sm:text-3xl font-black text-amber-300"></h3>
+      <p id="steamFbDesc" class="text-sm sm:text-base text-emerald-100 leading-relaxed"></p>
+      <p class="text-xs text-slate-400 pt-2 border-t border-white/15">Thầy bật chế độ Admin (bấm 5 lần chữ STEAM) rồi chọn <strong>⚙️ Chèn 6 Hình STEAM</strong> để gắn hình riêng cho nhánh này.</p>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL: ATTACH 6 IMAGES (STEAM CENTER + S, T, E, A, M) -->
+  <div id="steamAdminModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 relative border-2 border-emerald-700 my-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-black uppercase text-emerald-700">Tài khoản Admin · Lưu tự động trên trình duyệt</div>
+          <h3 class="text-lg font-black text-slate-900">⚙️ Chèn 6 Hình Ý Nghĩa STEAM (Nhụy + 5 Bông Hoa)</h3>
+        </div>
+        <button id="btnCloseSteamAdmin" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg">×</button>
+      </div>
+      <p class="text-xs text-slate-500">Thầy có thể chọn ảnh trực tiếp từ máy tính hoặc dán link ảnh Google Drive công khai cho từng nhánh:</p>
+      <div id="steamAdminSlots" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+        <button id="btnClearAllSteamImgs" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold">Xóa hết 6 hình</button>
+        <button id="btnSaveSteamAdmin" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-black shadow">💾 Lưu 6 Hình STEAM</button>
+      </div>
+    </div>
+  </div>
+
   <!-- LIGHTBOX MODAL -->
   <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
     <div class="max-w-4xl w-full bg-slate-900 border border-white/20 rounded-3xl overflow-hidden shadow-2xl relative">
@@ -1387,6 +1505,8 @@
       if (e.key !== "Escape") return;
       if (!document.getElementById("cinemaVideoModal").classList.contains("hidden")) { closeCinemaVideo(); return; }
       if (!document.getElementById("introStageModal").classList.contains("hidden")) { closeIntroStage(); return; }
+      if (!document.getElementById("steamImgViewer").classList.contains("hidden")) { closeSteamImgViewer(); return; }
+      if (!document.getElementById("steamFlowerModal").classList.contains("hidden")) { closeSteamFlowerModal(); return; }
       if (!document.getElementById("stageOverlay").classList.contains("hidden")) { closeStageOverlay(); return; }
       if (!document.getElementById("artExpModal").classList.contains("hidden")) {
         document.getElementById("btnCloseArtExp").click(); return;
@@ -1413,7 +1533,7 @@
         } else if (f === "gioithieu") {
           openIntroStage();
         } else if (f === "ynghiasteam") {
-          document.getElementById("sec-steam").scrollIntoView({ behavior: "smooth" });
+          openSteamFlowerModal();
         } else if (f === "gioithieuto") {
           document.getElementById("sec-4to").scrollIntoView({ behavior: "smooth" });
         } else if (f === "trienlam") {
@@ -2333,6 +2453,234 @@
         if (e.key === "ArrowRight") { e.preventDefault(); renderIntroTopic(introTopicIdx + 1); }
         if (e.key === "ArrowLeft") { e.preventDefault(); renderIntroTopic(introTopicIdx - 1); }
       }
+    });
+
+    // ==================== SECTION 3: 5-PETAL STEAM SATELLITE FLOWER ====================
+    const STEAM_IMG_STORE_KEY = "steam_11a4_6_flower_images_v1";
+    const STEAM_BRANCHES = [
+      { key: "STEAM", label: "STEAM", vi: "Nhụy hoa · Tổng quan STEAM", desc: "Tích hợp Khoa học – Công nghệ – Kỹ thuật – Nghệ thuật – Toán học vào Festival Hoa Đà Lạt lần thứ XI.", grad: "from-amber-400 to-orange-500", angle: null },
+      { key: "S", label: "S", vi: "Science · Khoa học", desc: "Hệ sinh thái hoa Đà Lạt, nông nghiệp công nghệ cao và di sản Đô thị sáng tạo Âm nhạc UNESCO.", grad: "from-emerald-500 to-teal-600", angle: -90 },
+      { key: "T", label: "T", vi: "Technology · Công nghệ", desc: "Gameshow 3D/2D tương tác, Chatbot AI tra cứu Festival, chấm KPI QR đồng bộ & in ảnh kỷ niệm tại quầy.", grad: "from-sky-500 to-blue-600", angle: -18 },
+      { key: "E", label: "E", vi: "Engineering · Kỹ thuật", desc: "Chế tạo khuôn mẫu bìa cho giám khảo vẽ truyền thống, thiết kế gian hàng và đạo cụ trò chơi.", grad: "from-amber-400 to-yellow-500", angle: 54 },
+      { key: "A", label: "A", vi: "Art · Nghệ thuật", desc: "Sáng tác tranh triển lãm gây quỹ từ thiện, thiết kế trang phục, mũ & trình diễn lễ hội.", grad: "from-rose-500 to-pink-600", angle: 126 },
+      { key: "M", label: "M", vi: "Mathematics · Toán học", desc: "4 Phép dời hình (Tịnh tiến, Đối xứng trục, Phép quay, Đối xứng tâm) & công thức quỹ điểm 95%.", grad: "from-purple-500 to-fuchsia-600", angle: 198 }
+    ];
+
+    let steamBranchImages = { STEAM: "", S: "", T: "", E: "", A: "", M: "" };
+    try {
+      const saved = localStorage.getItem(STEAM_IMG_STORE_KEY);
+      if (saved) steamBranchImages = { ...steamBranchImages, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function saveSteamBranchImages() {
+      try { localStorage.setItem(STEAM_IMG_STORE_KEY, JSON.stringify(steamBranchImages)); } catch (e) {
+        showToast("⚠️ Ảnh quá nặng để lưu lâu dài — ảnh vẫn hiển thị mượt trong phiên hiện tại!");
+      }
+    }
+
+    function getOrbitRadius() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const base = Math.min(w * 0.36, h * 0.31);
+      return Math.max(118, Math.min(225, base));
+    }
+
+    function renderSteamPetals() {
+      const container = document.getElementById("steamPetalsContainer");
+      container.innerHTML = "";
+      const radius = getOrbitRadius();
+
+      // Update center badge
+      const cBadge = document.getElementById("badgeImgSTEAM");
+      if (cBadge) cBadge.classList.toggle("hidden", !steamBranchImages.STEAM);
+
+      const outer = STEAM_BRANCHES.filter(b => b.angle !== null);
+      outer.forEach((b, idx) => {
+        const rad = (b.angle * Math.PI) / 180;
+        const tx = Math.round(radius * Math.cos(rad));
+        const ty = Math.round(radius * Math.sin(rad));
+        const hasImg = Boolean(steamBranchImages[b.key]);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "satellite-node pointer-events-auto cursor-pointer flex flex-col items-center";
+        btn.style.setProperty("--tx", tx + "px");
+        btn.style.setProperty("--ty", ty + "px");
+        btn.style.transitionDelay = (idx * 85) + "ms";
+
+        btn.innerHTML = `
+          <div class="petal-ring w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br ${b.grad} border-4 border-white/90 shadow-2xl flex flex-col items-center justify-center p-2 text-center relative overflow-hidden">
+            <span class="text-lg sm:text-xl leading-none">🌸</span>
+            <span class="text-2xl sm:text-4xl font-black text-white drop-shadow leading-none mt-0.5">${b.label}</span>
+            <span class="text-[9px] sm:text-[11px] font-extrabold text-white/95 leading-tight mt-1 px-1">${b.vi.split("·")[1].trim()}</span>
+            ${hasImg ? `<span class="mt-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/60 text-amber-300 text-[8px] font-black">✓ Có hình</span>` : ""}
+          </div>
+        `;
+        btn.addEventListener("click", () => openSteamBranchViewer(b.key));
+        container.appendChild(btn);
+      });
+    }
+
+    function openSteamFlowerModal() {
+      renderSteamPetals();
+      const m = document.getElementById("steamFlowerModal");
+      const arena = document.getElementById("steamOrbitArena");
+      arena.classList.remove("flower-bloomed");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      // Trigger staggered blooming animation outward from center
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          arena.classList.add("flower-bloomed");
+        });
+      });
+    }
+
+    function closeSteamFlowerModal() {
+      const m = document.getElementById("steamFlowerModal");
+      document.getElementById("steamOrbitArena").classList.remove("flower-bloomed");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function openSteamBranchViewer(branchKey) {
+      const info = STEAM_BRANCHES.find(b => b.key === branchKey) || STEAM_BRANCHES[0];
+      const rawUrl = (steamBranchImages[branchKey] || "").trim();
+      const viewer = document.getElementById("steamImgViewer");
+      const imgEl = document.getElementById("steamFullImgEl");
+      const fbCard = document.getElementById("steamFallbackCard");
+
+      if (rawUrl) {
+        imgEl.src = rawUrl.startsWith("data:") || rawUrl.startsWith("blob:") ? rawUrl : normalizeImageUrl(rawUrl);
+        imgEl.classList.remove("hidden");
+        fbCard.classList.add("hidden");
+      } else {
+        imgEl.classList.add("hidden");
+        imgEl.src = "";
+        document.getElementById("steamFbBadge").textContent = info.label;
+        document.getElementById("steamFbTitle").textContent = info.vi;
+        document.getElementById("steamFbDesc").textContent = info.desc;
+        fbCard.classList.remove("hidden");
+      }
+
+      viewer.classList.remove("hidden");
+      viewer.classList.add("flex");
+    }
+
+    function closeSteamImgViewer() {
+      const viewer = document.getElementById("steamImgViewer");
+      viewer.classList.add("hidden");
+      viewer.classList.remove("flex");
+    }
+
+    document.getElementById("btnSteamCenter").addEventListener("click", () => openSteamBranchViewer("STEAM"));
+    document.getElementById("btnCloseSteamFlower").addEventListener("click", closeSteamFlowerModal);
+    document.getElementById("btnBackToFlower").addEventListener("click", closeSteamImgViewer);
+    document.getElementById("btnSteamFlowerFs").addEventListener("click", () => {
+      const m = document.getElementById("steamFlowerModal");
+      if (!document.fullscreenElement) {
+        const req = m.requestFullscreen || m.webkitRequestFullscreen;
+        if (req) { try { const p = req.call(m); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { try { exit.call(document); } catch (e) {} }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (!document.getElementById("steamFlowerModal").classList.contains("hidden")) {
+        renderSteamPetals();
+        document.getElementById("steamOrbitArena").classList.add("flower-bloomed");
+      }
+    });
+
+    // Admin 6-image uploader modal
+    function compressFileToDataUrl(file, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1400;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          try { cb(cv.toDataURL("image/jpeg", 0.82)); } catch (e) { cb(URL.createObjectURL(file)); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderSteamAdminSlots() {
+      const box = document.getElementById("steamAdminSlots");
+      box.innerHTML = "";
+      STEAM_BRANCHES.forEach(b => {
+        const cur = steamBranchImages[b.key] || "";
+        const isUrl = cur && !cur.startsWith("data:") && !cur.startsWith("blob:");
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-slate-900">🌸 ${b.label} — ${b.vi.split("·")[1] ? b.vi.split("·")[1].trim() : b.vi}</span>
+            <span class="text-[10px] font-extrabold ${cur ? "text-emerald-700" : "text-slate-400"}">${cur ? "✓ Đã có hình" : "Chưa gắn"}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold shrink-0">
+              📂 Chọn ảnh
+              <input type="file" accept="image/*" data-sfile="${b.key}" class="hidden" />
+            </label>
+            <input type="url" data-surl="${b.key}" value="${isUrl ? escHtml(cur) : ""}" placeholder="Hoặc dán link ảnh Drive..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] outline-none" />
+          </div>
+        `;
+        box.appendChild(card);
+      });
+
+      box.querySelectorAll("[data-sfile]").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          const k = inp.dataset.sfile;
+          compressFileToDataUrl(f, (dataUrl) => {
+            steamBranchImages[k] = dataUrl;
+            saveSteamBranchImages();
+            renderSteamAdminSlots();
+            renderSteamPetals();
+            showToast(`✅ Đã gắn hình cho nhánh ${k}!`);
+          });
+        });
+      });
+    }
+
+    document.getElementById("btnOpenSteamImgAdmin").addEventListener("click", () => {
+      renderSteamAdminSlots();
+      const m = document.getElementById("steamAdminModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    });
+    document.getElementById("btnCloseSteamAdmin").addEventListener("click", () => {
+      document.getElementById("steamAdminModal").classList.add("hidden");
+      document.getElementById("steamAdminModal").classList.remove("flex");
+    });
+    document.getElementById("btnSaveSteamAdmin").addEventListener("click", () => {
+      document.querySelectorAll("#steamAdminSlots [data-surl]").forEach(inp => {
+        const k = inp.dataset.surl;
+        const v = inp.value.trim();
+        if (v) steamBranchImages[k] = v;
+      });
+      saveSteamBranchImages();
+      renderSteamPetals();
+      document.getElementById("steamAdminModal").classList.add("hidden");
+      document.getElementById("steamAdminModal").classList.remove("flex");
+      showToast("✅ Đã lưu 6 hình Ý nghĩa STEAM!");
+    });
+    document.getElementById("btnClearAllSteamImgs").addEventListener("click", () => {
+      steamBranchImages = { STEAM: "", S: "", T: "", E: "", A: "", M: "" };
+      saveSteamBranchImages();
+      renderSteamAdminSlots();
+      renderSteamPetals();
+      showToast("Đã xóa 6 hình STEAM.");
     });
 
     // Fullscreen TV
