@@ -623,9 +623,16 @@
 
       <!-- TAB A: EDIT GROUP AVATAR + 3 CONTENT CARDS -->
       <form id="leaderProfileForm" class="space-y-3">
-        <div>
-          <label for="ldrAvatarInput" class="block text-xs font-extrabold text-slate-800 mb-1">🖼️ Link Hình Đại Diện của Tổ (Google Drive hoặc link ảnh):</label>
-          <input id="ldrAvatarInput" type="url" placeholder="Để trống nếu giữ ảnh mặc định; dán link ảnh Drive công khai để đổi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs outline-none" />
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <label for="ldrAvatarInput" class="block text-xs font-extrabold text-slate-800">🖼️ Hình Đại Diện của Tổ (tải thẳng lên Drive thầy hoặc dán link):</label>
+          <div class="flex items-center gap-2">
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shrink-0 transition">
+              📤 Tải ảnh từ máy
+              <input id="ldrAvatarFile" type="file" accept="image/*" class="hidden" />
+            </label>
+            <input id="ldrAvatarInput" type="url" placeholder="Hoặc dán link ảnh Drive..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 text-xs outline-none" />
+          </div>
+          <div id="ldrAvatarFileStatus" class="hidden text-[11px] font-bold text-emerald-700"></div>
         </div>
 
         <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
@@ -670,9 +677,15 @@
             </label>
           </div>
 
-          <div>
-            <label for="ldrTitleInput" class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề *</label>
-            <input id="ldrTitleInput" type="text" required placeholder="VD: Tranh triển lãm Phép Tịnh Tiến của Tổ 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs sm:text-sm font-semibold outline-none" />
+          <div class="grid grid-cols-4 gap-2">
+            <div class="col-span-3">
+              <label for="ldrTitleInput" class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề *</label>
+              <input id="ldrTitleInput" type="text" required placeholder="VD: Tranh triển lãm Phép Tịnh Tiến của Tổ 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs sm:text-sm font-semibold outline-none" />
+            </div>
+            <div>
+              <label for="ldrOrderInput" class="block text-xs font-bold text-emerald-800 mb-1">Thứ tự</label>
+              <input id="ldrOrderInput" type="number" min="1" step="1" value="1" class="w-full px-2.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50/50 text-center text-xs sm:text-sm font-black text-emerald-950 outline-none" />
+            </div>
           </div>
 
           <div>
@@ -680,10 +693,19 @@
             <textarea id="ldrDescInput" rows="2" placeholder="Giải thích ngắn gọn ý tưởng, phép biến hình ứng dụng..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs sm:text-sm outline-none"></textarea>
           </div>
 
-          <div id="ldrUrlWrap">
-            <label for="ldrUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Link Ảnh Google Drive / Google Slides / Canva</label>
-            <input id="ldrUrlInput" type="url" placeholder="https://drive.google.com/file/d/... hoặc link Slides/Canva" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs outline-none" />
-            <p class="text-[10px] text-slate-500 mt-1">Lưu ý: Mở quyền chia sẻ <strong>Bất kỳ ai có đường liên kết đều xem được</strong> để ảnh/slide tự hiển thị.</p>
+          <div id="ldrUrlWrap" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block text-xs font-extrabold text-slate-800">📤 Tải file Ảnh / Slide PDF trực tiếp lên Drive thầy (tự ghi link vào Sheet):</label>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0 transition">
+                📂 Chọn file từ điện thoại / máy tính
+                <input id="ldrPostFile" type="file" accept="image/*,.pdf,.pptx,.ppt" class="hidden" />
+              </label>
+              <span id="ldrPostFileStatus" class="text-[11px] font-bold text-emerald-700">Chưa chọn file (tối đa ~12 MB)</span>
+            </div>
+            <div class="pt-1 border-t border-slate-200">
+              <label for="ldrUrlInput" class="block text-[11px] font-bold text-slate-600 mb-1">Hoặc dán link Google Slides / Canva / Drive có sẵn:</label>
+              <input id="ldrUrlInput" type="url" placeholder="https://docs.google.com/presentation/... hoặc link Canva" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 text-xs outline-none" />
+            </div>
           </div>
 
           <button id="btnSubmitLeaderPost" type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold shadow-md transition">
@@ -692,7 +714,7 @@
         </form>
 
         <div class="pt-3 border-t border-slate-200 space-y-2">
-          <div class="text-xs font-extrabold text-slate-700">Các mục đang hiển thị của tổ (bấm Ẩn nếu cần gỡ):</div>
+          <div class="text-xs font-extrabold text-slate-700">Xếp thứ tự &amp; quản lý các mục đang hiển thị (bấm ↑ / ↓ để đổi vị trí):</div>
           <div id="leaderExistingList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
         </div>
       </div>
@@ -962,7 +984,7 @@
     <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 relative border-2 border-emerald-700 my-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <div class="text-[11px] font-black uppercase text-emerald-700">Tài khoản Admin · Lưu tự động trên trình duyệt</div>
+          <div class="text-[11px] font-black uppercase text-emerald-700">Tài khoản Admin · Tự tải lên Drive thầy (STEAM_6_Hinh) &amp; ghi vào Sheet</div>
           <h3 class="text-lg font-black text-slate-900">⚙️ Chèn 6 Hình Ý Nghĩa STEAM (Nhụy + 5 Bông Hoa)</h3>
         </div>
         <button id="btnCloseSteamAdmin" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg">×</button>
@@ -1594,7 +1616,7 @@
       if (!area) return;
       heading.textContent = `📌 Hình Ảnh, Nội Dung & Slide Của ${g.name} (Tab Noi_Dung_To_${groupId + 1})`;
 
-      const items = (Array.isArray(liveGroupContent[key]) ? liveGroupContent[key] : []).filter(it => (it.type || "").toLowerCase() !== "cauhinhto");
+      const items = (Array.isArray(liveGroupContent[key]) ? liveGroupContent[key] : []).filter(it => (it.type || "").toLowerCase() !== "cauhinhto").sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
       if (!items.length) {
         area.innerHTML = `
           <div class="rounded-2xl bg-white border border-dashed border-slate-300 p-5 text-center space-y-1.5">
@@ -1702,6 +1724,22 @@
               renderGroupSheetContent(activeGroupId);
             }
           }
+          if (data.steamImages && typeof data.steamImages === "object") {
+            let changed = false;
+            ["STEAM", "S", "T", "E", "A", "M"].forEach(k => {
+              if (data.steamImages[k] && data.steamImages[k] !== steamBranchImages[k]) {
+                steamBranchImages[k] = data.steamImages[k];
+                changed = true;
+              }
+            });
+            if (changed) {
+              saveSteamBranchImages();
+              if (!document.getElementById("steamFlowerModal").classList.contains("hidden")) {
+                renderSteamPetals();
+                document.getElementById("steamOrbitArena").classList.add("flower-bloomed");
+              }
+            }
+          }
           if (manual) showToast("Đã tải dữ liệu mới nhất từ Google Sheet!");
         }
       } catch (e) {
@@ -1722,20 +1760,33 @@
 
     function renderLeaderExistingList() {
       const gNum = activeGroupId + 1;
-      const items = (liveGroupContent["to" + gNum] || []).filter(it => (it.type || "").toLowerCase() !== "cauhinhto");
+      const items = (liveGroupContent["to" + gNum] || [])
+        .filter(it => (it.type || "").toLowerCase() !== "cauhinhto")
+        .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+
+      const orderInp = document.getElementById("ldrOrderInput");
+      if (orderInp) orderInp.value = items.length + 1;
+
       const box = document.getElementById("leaderExistingList");
       if (!items.length) {
         box.innerHTML = `<div class="text-[11px] text-slate-400 italic">Chưa có bài đăng nào.</div>`;
         return;
       }
       box.innerHTML = items.map((it, idx) => `
-        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-          <div class="min-w-0 truncate"><span class="font-extrabold text-emerald-800">[${escHtml(it.type)}]</span> ${escHtml(it.title)}</div>
-          <button type="button" data-del-row="${it.rowIndex || ""}" data-del-idx="${idx}" class="btn-ldr-del shrink-0 px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold">Ẩn</button>
+        <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="min-w-0 truncate">
+            <span class="inline-block w-5 text-center font-black text-amber-700">#${idx + 1}</span>
+            <span class="font-extrabold text-emerald-800">[${escHtml(it.type)}]</span> ${escHtml(it.title)}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-move="${idx}" data-dir="-1" ${idx === 0 ? "disabled" : ""} class="btn-ldr-move px-1.5 py-0.5 rounded-lg bg-slate-200 hover:bg-emerald-200 disabled:opacity-35 text-slate-800 text-[11px] font-black" title="Đưa lên trên">↑</button>
+            <button type="button" data-move="${idx}" data-dir="1" ${idx === items.length - 1 ? "disabled" : ""} class="btn-ldr-move px-1.5 py-0.5 rounded-lg bg-slate-200 hover:bg-emerald-200 disabled:opacity-35 text-slate-800 text-[11px] font-black" title="Đưa xuống dưới">↓</button>
+            <button type="button" data-del-row="${it.rowIndex || ""}" class="btn-ldr-del px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold">Ẩn</button>
+          </div>
         </div>
       `).join("");
 
-      box.querySelectorAll(".btn-ldr-del").forEach(btn => {
+      box.querySelectorAll(".btn-ldr-move").forEach(btn => {
         btn.addEventListener("click", async () => {
           const pin = document.getElementById("ldrPinInput").value.trim();
           const err = document.getElementById("ldrPinErr");
@@ -1745,8 +1796,47 @@
             return;
           }
           err.classList.add("hidden");
+          const i = Number(btn.dataset.move);
+          const dir = Number(btn.dataset.dir);
+          const j = i + dir;
+          if (j < 0 || j >= items.length) return;
+          // Swap in array & reassign clean sequential orders 1..N
+          const tmp = items[i];
+          items[i] = items[j];
+          items[j] = tmp;
+          const ordersPayload = [];
+          items.forEach((item, pos) => {
+            item.order = pos + 1;
+            if (item.rowIndex >= 2) ordersPayload.push({ rowIndex: item.rowIndex, order: pos + 1 });
+          });
+          renderLeaderExistingList();
+          renderGroupSheetContent(activeGroupId);
+          if (ordersPayload.length) {
+            try {
+              await fetch(KPI_API_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify({ action: "reorderGroupContent", groupIndex: gNum, pin, orders: ordersPayload })
+              });
+              showToast("✅ Đã cập nhật thứ tự hiển thị lên Sheet!");
+            } catch (e) {}
+          }
+        });
+      });
+
+      box.querySelectorAll(".btn-ldr-del").forEach((btn, idxPos) => {
+        btn.addEventListener("click", async () => {
+          const pin = document.getElementById("ldrPinInput").value.trim();
+          const err = document.getElementById("ldrPinErr");
+          if (!verifyClientPin(gNum, pin)) {
+            err.classList.remove("hidden");
+            document.getElementById("ldrPinInput").focus();
+            return;
+          }
+          err.classList.add("hidden");
+          const targetItem = items[idxPos];
           const rowIndex = Number(btn.dataset.delRow);
-          const delIdx = Number(btn.dataset.delIdx);
           if (rowIndex >= 2) {
             try {
               await fetch(KPI_API_URL, {
@@ -1757,7 +1847,7 @@
               });
             } catch (e) {}
           }
-          liveGroupContent["to" + gNum].splice(delIdx, 1);
+          liveGroupContent["to" + gNum] = (liveGroupContent["to" + gNum] || []).filter(x => x !== targetItem);
           renderLeaderExistingList();
           renderGroupSheetContent(activeGroupId);
           showToast("Đã ẩn mục vừa chọn khỏi Trang Chủ Tổ!");
@@ -1807,6 +1897,86 @@
       m.classList.add("flex");
     });
 
+    // Helper: read file as base64 (auto-compress large images so upload to Google Drive is fast & crisp)
+    function prepareUploadFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        if (file.size > 15 * 1024 * 1024) {
+          return reject(new Error("File vượt quá 15 MB — vui lòng nén nhẹ hơn hoặc dán link Google Slides/Canva."));
+        }
+        if (file.type.startsWith("image/") && file.size > 600 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 1600;
+              let w = img.width, h = img.height;
+              if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+              const cv = document.createElement("canvas");
+              cv.width = w; cv.height = h;
+              cv.getContext("2d").drawImage(img, 0, 0, w, h);
+              const dataUrl = cv.toDataURL("image/jpeg", 0.85);
+              resolve({
+                fileName: file.name.replace(/\.[^.]+$/, "") + ".jpg",
+                mimeType: "image/jpeg",
+                base64Data: dataUrl.split(",")[1],
+                previewUrl: dataUrl
+              });
+            };
+            img.onerror = () => reject(new Error("Không đọc được file ảnh."));
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = String(reader.result || "");
+            resolve({
+              fileName: file.name,
+              mimeType: file.type || "application/octet-stream",
+              base64Data: dataUrl.split(",")[1] || "",
+              previewUrl: file.type.startsWith("image/") ? dataUrl : ""
+            });
+          };
+          reader.onerror = () => reject(new Error("Không đọc được file."));
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    let pendingAvatarFile = null;
+    let pendingPostFile = null;
+
+    document.getElementById("ldrAvatarFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      pendingAvatarFile = f || null;
+      const st = document.getElementById("ldrAvatarFileStatus");
+      if (f) {
+        st.textContent = `✓ Đã chọn ảnh: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB) — sẽ tự tải lên Drive khi bấm Lưu`;
+        st.classList.remove("hidden");
+      } else {
+        st.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("ldrPostFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      pendingPostFile = f || null;
+      const st = document.getElementById("ldrPostFileStatus");
+      if (f) {
+        st.textContent = `✓ Đã chọn: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+        if (f.type === "application/pdf" || /\.pptx?$/i.test(f.name)) {
+          const slideRadio = document.querySelector('input[name="ldrType"][value="Slide"]');
+          if (slideRadio) slideRadio.checked = true;
+        } else if (f.type.startsWith("image/")) {
+          const imgRadio = document.querySelector('input[name="ldrType"][value="Anh"]');
+          if (imgRadio) imgRadio.checked = true;
+        }
+      } else {
+        st.textContent = "Chưa chọn file (tối đa ~12 MB)";
+      }
+    });
+
     document.getElementById("leaderProfileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const gNum = activeGroupId + 1;
@@ -1833,48 +2003,54 @@
 
       const btn = document.getElementById("btnSaveLeaderProfile");
       btn.disabled = true;
-      btn.textContent = "⏳ Đang lưu giao diện tổ...";
+      btn.textContent = pendingAvatarFile ? "⏳ Đang tải ảnh lên Google Drive & lưu..." : "⏳ Đang lưu giao diện tổ...";
       try {
         const descJson = JSON.stringify(payloadObj);
+        const postBody = {
+          action: "addGroupContent",
+          groupIndex: gNum,
+          pin,
+          type: "CauHinhTo",
+          title: "Cập nhật Ảnh đại diện & 3 thẻ nội dung",
+          desc: descJson,
+          url: avatarUrl
+        };
+        let optimisticUrl = avatarUrl;
+        if (pendingAvatarFile) {
+          const up = await prepareUploadFile(pendingAvatarFile);
+          postBody.fileName = `Avatar_To${gNum}_${up.fileName}`;
+          postBody.mimeType = up.mimeType;
+          postBody.base64Data = up.base64Data;
+          optimisticUrl = up.previewUrl || avatarUrl;
+        }
         await fetch(KPI_API_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "addGroupContent",
-            groupIndex: gNum,
-            pin,
-            type: "CauHinhTo",
-            title: "Cập nhật Ảnh đại diện & 3 thẻ nội dung",
-            desc: descJson,
-            url: avatarUrl
-          })
+          body: JSON.stringify(postBody)
         });
-        // Optimistic update immediately on screen
         liveGroupContent["to" + gNum].push({
           rowIndex: 0,
           type: "CauHinhTo",
           title: "Cập nhật Ảnh đại diện & 3 thẻ nội dung",
           desc: descJson,
-          url: avatarUrl
+          url: optimisticUrl
         });
+        pendingAvatarFile = null;
+        document.getElementById("ldrAvatarFile").value = "";
+        document.getElementById("ldrAvatarFileStatus").classList.add("hidden");
         applyGroupProfileToView(activeGroupId);
         syncMainHomeGroupAvatars();
         document.getElementById("leaderModal").classList.add("hidden");
         document.getElementById("leaderModal").classList.remove("flex");
-        showToast(`✅ Đã lưu Ảnh đại diện & 3 nội dung cho Tổ ${gNum}!`);
-        setTimeout(() => checkLiveBallots(false), 2500);
+        showToast(`✅ Đã lưu lên Drive & Sheet cho Tổ ${gNum}!`);
+        setTimeout(() => checkLiveBallots(false), 3500);
       } catch (ex) {
-        showToast("⚠️ Lỗi kết nối — vui lòng thử lại.");
+        showToast("⚠️ " + (ex.message || "Lỗi kết nối — vui lòng thử lại."));
       } finally {
         btn.disabled = false;
         btn.textContent = "💾 Lưu Ảnh Đại Diện & 3 Nội Dung Tổ";
       }
-    });
-
-    document.getElementById("btnCloseLeader").addEventListener("click", () => {
-      document.getElementById("leaderModal").classList.add("hidden");
-      document.getElementById("leaderModal").classList.remove("flex");
     });
 
     document.getElementById("leaderPostForm").addEventListener("submit", async (e) => {
@@ -1899,36 +2075,49 @@
 
       const submitBtn = document.getElementById("btnSubmitLeaderPost");
       submitBtn.disabled = true;
-      submitBtn.textContent = "⏳ Đang gửi lên Trang Chủ Tổ...";
+      submitBtn.textContent = pendingPostFile ? "⏳ Đang tải file lên Google Drive thầy..." : "⏳ Đang gửi lên Trang Chủ Tổ...";
 
       try {
+        const orderNum = Math.max(1, parseInt(document.getElementById("ldrOrderInput").value, 10) || 1);
+        const postBody = {
+          action: "uploadGroupFile",
+          groupIndex: gNum,
+          pin,
+          type,
+          title,
+          desc,
+          url,
+          order: orderNum
+        };
+        let optimisticUrl = url;
+        if (pendingPostFile) {
+          const up = await prepareUploadFile(pendingPostFile);
+          postBody.fileName = `To${gNum}_${up.fileName}`;
+          postBody.mimeType = up.mimeType;
+          postBody.base64Data = up.base64Data;
+          if (up.previewUrl) optimisticUrl = up.previewUrl;
+        }
         await fetch(KPI_API_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "addGroupContent",
-            groupIndex: gNum,
-            pin,
-            type,
-            title,
-            desc,
-            url
-          })
+          body: JSON.stringify(postBody)
         });
-        // Optimistic update so leader sees their post immediately
-        liveGroupContent["to" + gNum].push({ rowIndex: 0, type, title, desc, url });
+        liveGroupContent["to" + gNum].push({ rowIndex: 0, type, title, desc, url: optimisticUrl, order: orderNum });
         renderGroupSheetContent(activeGroupId);
         renderLeaderExistingList();
+        pendingPostFile = null;
+        document.getElementById("ldrPostFile").value = "";
+        document.getElementById("ldrPostFileStatus").textContent = "Chưa chọn file (tối đa ~12 MB)";
         document.getElementById("ldrTitleInput").value = "";
         document.getElementById("ldrDescInput").value = "";
         document.getElementById("ldrUrlInput").value = "";
         document.getElementById("leaderModal").classList.add("hidden");
         document.getElementById("leaderModal").classList.remove("flex");
-        showToast(`✅ Đã đăng thành công lên Trang Chủ Tổ ${gNum}!`);
-        setTimeout(() => checkLiveBallots(false), 2500);
+        showToast(`✅ Đã tải file lên Drive & tự ghi link vào Sheet Tổ ${gNum}!`);
+        setTimeout(() => checkLiveBallots(false), 3800);
       } catch (ex) {
-        showToast("⚠️ Lỗi kết nối — vui lòng thử lại.");
+        showToast("⚠️ " + (ex.message || "Lỗi kết nối — vui lòng thử lại."));
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "🚀 Đăng Lên Trang Chủ Tổ Ngay";
@@ -2638,17 +2827,35 @@
       });
 
       box.querySelectorAll("[data-sfile]").forEach(inp => {
-        inp.addEventListener("change", () => {
+        inp.addEventListener("change", async () => {
           const f = inp.files && inp.files[0];
           if (!f) return;
           const k = inp.dataset.sfile;
-          compressFileToDataUrl(f, (dataUrl) => {
-            steamBranchImages[k] = dataUrl;
+          showToast(`⏳ Đang tải hình nhánh ${k} lên Google Drive thầy...`);
+          try {
+            const up = await prepareUploadFile(f);
+            steamBranchImages[k] = up.previewUrl || "";
             saveSteamBranchImages();
             renderSteamAdminSlots();
             renderSteamPetals();
-            showToast(`✅ Đã gắn hình cho nhánh ${k}!`);
-          });
+            await fetch(KPI_API_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({
+                action: "saveSteamImage",
+                pin: ADMIN_PIN_CLIENT,
+                branch: k,
+                fileName: `STEAM_${k}_${up.fileName}`,
+                mimeType: up.mimeType,
+                base64Data: up.base64Data
+              })
+            });
+            showToast(`✅ Đã tải hình nhánh ${k} lên Drive (STEAM_6_Hinh) & ghi link vào Sheet!`);
+            setTimeout(() => checkLiveBallots(false), 3500);
+          } catch (ex) {
+            showToast("⚠️ " + (ex.message || "Lỗi tải ảnh lên Drive."));
+          }
         });
       });
     }
@@ -2663,17 +2870,27 @@
       document.getElementById("steamAdminModal").classList.add("hidden");
       document.getElementById("steamAdminModal").classList.remove("flex");
     });
-    document.getElementById("btnSaveSteamAdmin").addEventListener("click", () => {
+    document.getElementById("btnSaveSteamAdmin").addEventListener("click", async () => {
+      const urlSaves = [];
       document.querySelectorAll("#steamAdminSlots [data-surl]").forEach(inp => {
         const k = inp.dataset.surl;
         const v = inp.value.trim();
-        if (v) steamBranchImages[k] = v;
+        if (v && v !== steamBranchImages[k]) {
+          steamBranchImages[k] = v;
+          urlSaves.push(fetch(KPI_API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "saveSteamImage", pin: ADMIN_PIN_CLIENT, branch: k, url: v })
+          }).catch(() => {}));
+        }
       });
       saveSteamBranchImages();
       renderSteamPetals();
       document.getElementById("steamAdminModal").classList.add("hidden");
       document.getElementById("steamAdminModal").classList.remove("flex");
-      showToast("✅ Đã lưu 6 hình Ý nghĩa STEAM!");
+      if (urlSaves.length) await Promise.all(urlSaves);
+      showToast("✅ Đã lưu & đồng bộ 6 hình Ý nghĩa STEAM lên Sheet!");
     });
     document.getElementById("btnClearAllSteamImgs").addEventListener("click", () => {
       steamBranchImages = { STEAM: "", S: "", T: "", E: "", A: "", M: "" };
